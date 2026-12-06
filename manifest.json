@@ -1,0 +1,30 @@
+{
+  "name": "Pistons & Réacteurs — Monde Ouvert RPG",
+  "short_name": "Pistons & Réacteurs",
+  "description": "Jeu de rôle d'aventure et de collection automobile et aéronautique en monde ouvert.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#38bdf8",
+  "lang": "fr",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230284c7'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%23ffffff' stroke='%230f172a' stroke-width='10'/%3E%3Cpath d='M32 96 A64 64 0 0 1 160 96 Z' fill='%23ef4444' stroke='%230f172a' stroke-width='10'/%3E%3Cline x1='32' y1='96' x2='160' y2='96' stroke='%230f172a' stroke-width='12'/%3E%3Ccircle cx='96' cy='96' r='20' fill='%23ffffff' stroke='%230f172a' stroke-width='10'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230284c7'/%3E%3Ccircle cx='256' cy='256' r='172' fill='%23ffffff' stroke='%230f172a' stroke-width='24'/%3E%3Cpath d='M84 256 A172 172 0 0 1 428 256 Z' fill='%23ef4444' stroke='%230f172a' stroke-width='24'/%3E%3Cline x1='84' y1='256' x2='428' y2='256' stroke='%230f172a' stroke-width='30'/%3E%3Ccircle cx='256' cy='256' r='52' fill='%23ffffff' stroke='%230f172a' stroke-width='24'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
