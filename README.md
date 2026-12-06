@@ -3,7 +3,7 @@
 **Pistons & Réacteurs** est un jeu de rôle d'aventure et de collection inspiré de l'univers *Pokémon*, entièrement dédié au monde de l'**Automobile** et de l'**Aéronautique**. Conçu en HTML5/Canvas sans aucune dépendance externe, il se joue aussi bien sur ordinateur que sur mobile (**iPhone & Android**) en mode plein écran natif (PWA).
 
 ---
-
+ 
 ## 🌟 Fonctionnalités Principales
 
 * **Deux Carrières Distinctes au Choix :**
