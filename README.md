@@ -6,21 +6,21 @@
 
 ## 🌟 Fonctionnalités Principales
 
-* **Deux Carrières Complètes :**
-  * 🚗 **Branche Automobile :** Démarre avec un *Tacot Rouillé 1984 (N.3)* et grimpe jusqu'à l'*Hypercar Apex Carbon (N.50)* à travers 12 régions mythiques (*Bourg-Piston, Spa-Francorchamps, Nürburgring, Monaco, Stelvio, Tokyo...*).
-  * 🛩️ **Branche Aéronautique :** Décolle aux commandes d'un *Coucou à Hélice 1946 (N.3)* et évolue jusqu'au *Furtif Zone-51 (N.50)* (*Base Edwards, Zone 51, Stratosphère, Pôle Nord, Citadelle Céleste...*).
+* **Deux Carrières Distinctes au Choix :**
+  * 🚗 **Branche Automobile :** Prends le départ avec un modeste véhicule de collection et progresse de ville en ville à travers 12 régions variées.
+  * 🛩️ **Branche Aéronautique :** Décolle aux commandes d'un premier appareil à hélice et explore 12 secteurs aériens jusqu'aux plus hautes altitudes.
 * **Exploration Monde Ouvert & Mode Piéton :**
-  * Conduis ou pilote en vue perspective 3D avec cycle jour/crépuscule/nuit.
-  * **Sors de ton véhicule** (`🚶 Sortir`) à tout moment pour marcher librement, parler aux habitants (`A · Parler`), accepter des missions et visiter ta propriété.
-* **Maison / Villa Évolutive (`🏠 Villa`) :**
-  * Fais évoluer ta propriété sur **6 niveaux** (de la *Cabane en bois* jusqu'au *Domaine Légendaire avec piscine et piste privée*) grâce aux crédits gagnés en mission.
-* **Combats Tactiques & Capture (`🔴 Méca-Sphères`) :**
+  * Conduis ou pilote en vue perspective 3D avec un cycle dynamique jour / crépuscule / nuit.
+  * **Sors de ton véhicule** (`🚶 Sortir`) à tout moment pour marcher librement, discuter avec les habitants (`A · Parler`), accepter des missions et explorer les environs.
+* **Propriété Évolutive (`🏠 Villa`) :**
+  * Améliore ta résidence personnelle sur **6 niveaux** grâce aux crédits gagnés au fil de ton aventure et de tes livraisons.
+* **Combats Tactiques & Collection (`🔴 Méca-Sphères`) :**
   * Système d'affinités stratégiques : **Puissance > Technique > Aéro > Puissance**.
-  * Affronte des rivaux, capture des véhicules ou avions sauvages pour composer ton **équipe de 3 machines**, et décroche les **12 Badges** pour affronter le Professeur Kármán à la Ligue.
-* **Atelier de Personnalisation Illimité (`🎨 Custom`) :**
-  * Peinture personnalisée, bandes racing, ailerons aérodynamiques et néons sous châssis.
-* **Quêtes Annexes, Circuits & Social :**
-  * Livraisons de colis inter-villes (`📦 Quêtes`), essais chronométrés sur *Spa*, le *Nürburgring* ou la *Zone 51*, système de **Parrainage** (`PARRAIN-XXXXX`), sauvegarde portable par code (`PKS-...`) et boutique de soutien cosmétique 100 % facultative.
+  * Affronte des rivaux sur la route, capture des machines sauvages pour former ton **équipe de 3 véhicules**, et collectionne les **12 Badges** des Arènes.
+* **Atelier de Personnalisation (`🎨 Custom`) :**
+  * Peinture libre, bandes racing, ailerons aérodynamiques et néons sous châssis pour créer un style unique.
+* **Quêtes Annexes & Fonctionnalités Sociales :**
+  * Livraisons de colis inter-villes (`📦 Quêtes`), défis chronométrés, système de **Parrainage** (`PARRAIN-XXXXX`), sauvegarde portable par code (`PKS-...`) et boutique de soutien cosmétique 100 % facultative.
 
 ---
 
@@ -30,8 +30,8 @@
 | :--- | :--- |
 | **`X` / Flèche Haut** | Accélérer (en véhicule) ou marcher vers l'avant (à pied) |
 | **`B` / Flèche Bas** | Freiner / Reculer |
-| **`A` / Entrée** | Parler aux PNJ à proximité, interagir avec sa Villa ou entrer en ville |
-| **`Y` / Minimap** | Ouvrir le **PokéNav** (Carte des 12 villes, Custom, Villa, Quêtes, Garage) |
+| **`A` / Entrée** | Parler aux personnages à proximité, interagir avec sa Villa ou entrer en ville |
+| **`Y` / Minimap** | Ouvrir le **PokéNav** (Carte, Custom, Villa, Quêtes, Garage, Social) |
 | **Glisser sur l'écran** | Diriger le véhicule ou le personnage à gauche / à droite |
 
 ---
