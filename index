@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AéroDrive Studio — Ingénierie Auto & Aéro</title>
+  <style>
+    :root {
+      --bg-deep: #070b12;
+      --bg-panel: #0e1522;
+      --bg-card: #131d2e;
+      --border: #1e2d45;
+      --accent-aero: #00e5ff;
+      --accent-auto: #ff5500;
+      --accent-gold: #f5b700;
+      --text-main: #e6edf7;
+      --text-muted: #8b9bb4;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(255, 85, 0, 0.05) 0%, transparent 40%);
+    }
+
+    /* HEADER / COCKPIT HUD */
+    header {
+      background: rgba(14, 21, 34, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-aero), var(--accent-auto));
+      color: #000;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+    }
+
+    .brand h1 span { color: var(--accent-aero); }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    nav button:hover {
+      border-color: var(--accent-aero);
+      color: var(--text-main);
+    }
+
+    nav button.active {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: var(--accent-aero);
+      color: var(--accent-aero);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+    }
+
+    /* MAIN CONTAINER */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .tab-section { display: none; animation: fadeIn 0.3s ease; }
+    .tab-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--accent-aero);
+      padding-left: 1rem;
+    }
+
+    .section-header h2 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    .section-header p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* CARDS & GRIDS */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover { border-color: #2f466b; }
+
+    /* SOUFFLERIE CANVAS */
+    .wind-tunnel-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #windCanvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: #0a101a;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-aero);
+      cursor: pointer;
+    }
+
+    .btn-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .btn-toggle.active {
+      border-color: var(--accent-auto);
+      color: var(--accent-auto);
+      background: rgba(255, 85, 0, 0.12);
+    }
+
+    /* ENCYCLOPEDIE */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag.aero { background: rgba(0, 229, 255, 0.15); color: var(--accent-aero); }
+    .tag.auto { background: rgba(255, 85, 0, 0.15); color: var(--accent-auto); }
+
+    .stat-row {
+      margin: 0.6rem 0;
+      font-size: 0.85rem;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      font-family: var(--font-mono);
+    }
+
+    .progress-bg {
+      height: 6px;
+      background: #090e17;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-aero), var(--accent-auto));
+    }
+
+    .fact-box {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+      color: #b8c7de;
+      font-style: italic;
+    }
+
+    /* SIMULATEUR PHYSIQUE */
+    .sim-canvas {
+      width: 100%;
+      height: 240px;
+      background: #080d16;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      background: #090e17;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-top: 0.75rem;
+    }
+
+    .readout-val { font-size: 1.1rem; font-weight: 700; color: var(--accent-aero); }
+    .readout-lbl { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* JEUX */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #0e1522;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.9rem;
+    }
+
+    .quiz-option:hover:not(:disabled) { border-color: var(--accent-aero); background: #162236; }
+    .quiz-option.correct { border-color: #00e676; background: rgba(0, 230, 118, 0.15); color: #00e676; }
+    .quiz-option.wrong { border-color: #ff1744; background: rgba(255, 23, 68, 0.15); color: #ff1744; }
+
+    .lights-box {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      background: #070a10;
+      padding: 1.25rem;
+      border-radius: 10px;
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+    }
+
+    .light {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #1f242d;
+      border: 2px solid #2e3644;
+      transition: background 0.1s, box-shadow 0.1s;
+    }
+
+    .light.on {
+      background: #ff1744;
+      box-shadow: 0 0 18px #ff1744;
+      border-color: #ff8a80;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-aero), #0099cc);
+      color: #000;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: transform 0.1s;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    #radarCanvas {
+      width: 100%;
+      height: 220px;
+      background: #060b12;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">MACH // RPM</div>
+      <h1>Aéro<span>Drive</span> Studio</h1>
+    </div>
+    <nav id="mainNav">
+      <button class="active" data-tab="cockpit">Soufflerie & Cockpit</button>
+      <button data-tab="culture">Culture & Légendes</button>
+      <button data-tab="lab">Laboratoire Physique</button>
+      <button data-tab="games">Zone Arcade & Quiz</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ONGLET 1 : SOUFFLERIE INTERACTIVE -->
+    <section id="cockpit" class="tab-section active">
+      <div class="section-header">
+        <h2>Soufflerie Numérique Temps Réel</h2>
+        <p>Déplacez le curseur dans la veine d'essai pour perturber l'écoulement et testez les régimes de vitesse jusqu'au mur du son.</p>
+      </div>
+
+      <div class="wind-tunnel-wrap">
+        <canvas id="windCanvas"></canvas>
+        <div class="telemetry-bar">
+          <div class="control-group">
+            <span>PROFIL :</span>
+            <button class="btn-toggle active" id="btnProfileWing">Aile Supercritique</button>
+            <button class="btn-toggle" id="btnProfileCar">Hypercar (Effet de sol)</button>
+          </div>
+          <div class="control-group">
+            <label for="machSlider">VITESSE : <strong id="machDisplay" style="color:var(--accent-aero)">Mach 0.65 (795 km/h)</strong></label>
+            <input type="range" id="machSlider" min="0.2" max="2.2" step="0.05" value="0.65" />
+          </div>
+          <div id="regimeBadge" style="color: var(--accent-gold); font-weight: bold;">RÉGIME SUBSONIQUE</div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 1.5rem;">
+        <div class="card">
+          <span class="tag aero">Aérodynamique</span>
+          <h3>Portance vs Déportance</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">
+            Une aile d'avion accélère l'air sur son extrados pour créer une dépression vers le haut. Une Formule 1 inverse ce profil pour plaquer ses pneus au bitume jusqu'à <strong>3,5 G</strong> en virage.
+          </p>
+        </div>
+        <div class="card">
+          <span class="tag auto">Ingénierie</span>
+          <h3>L'Effet Venturi</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">
+            Popularisé par la Lotus 78 en 1977, le fond plat sculpté accélère l'air sous le châssis, générant une aspiration massive sans la traînée pénalisante des grands ailerons.
+          </p>
+        </div>
+        <div class="card">
+          <span class="tag aero">Propulsion</span>
+          <h3>Mur du Son (Mach 1.0)</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">
+            Au-delà de 1 224 km/h (au niveau de la mer), les ondes de pression s'accumulent et forment un <strong>cône de Mach</strong> visible sur le simulateur ci-dessus.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : CULTURE & DÉCOUVERTES -->
+    <section id="culture" class="tab-section">
+      <div class="section-header">
+        <h2>Encyclopédie des Machines Légendaires</h2>
+        <p>Explorez les icônes qui ont repoussé les limites de la vitesse sur terre et dans les airs.</p>
+      </div>
+
+      <div class="filter-bar">
+        <button class="btn-toggle active" data-filter="all">Toutes les machines</button>
+        <button class="btn-toggle" data-filter="aero">Aéronautique</button>
+        <button class="btn-toggle" data-filter="auto">Automobile</button>
+      </div>
+
+      <div class="grid-3" id="encyclopediaGrid"></div>
+    </section>
+
+    <!-- ONGLET 3 : LABORATOIRE PHYSIQUE -->
+    <section id="lab" class="tab-section">
+      <div class="section-header">
+        <h2>Laboratoire d'Essais Mécaniques</h2>
+        <p>Expérimentez en direct l'angle d'incidence d'une aile NACA et la cinématique d'un cylindre 4 temps.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- BANC NACA -->
+        <div class="card">
+          <span class="tag aero">Banc Aérodynamique</span>
+          <h3>Profil NACA & Décrochage</h3>
+          <canvas id="nacaCanvas" class="sim-canvas" style="margin-top:0.75rem;"></canvas>
+          <div class="control-group" style="justify-content: space-between;">
+            <label for="aoaSlider">Angle d'attaque (AoA) : <strong id="aoaVal">6°</strong></label>
+            <input type="range" id="aoaSlider" min="-5" max="22" step="1" value="6" />
+          </div>
+          <div class="readout-grid">
+            <div>
+              <div class="readout-val" id="clVal">0.66</div>
+              <div class="readout-lbl">COEFF. PORTANCE (Cz)</div>
+            </div>
+            <div>
+              <div class="readout-val" id="cdVal">0.032</div>
+              <div class="readout-lbl">COEFF. TRAÎNÉE (Cx)</div>
+            </div>
+            <div>
+              <div class="readout-val" id="stallVal" style="color:#00e676;">LAMINAIRE</div>
+              <div class="readout-lbl">ÉTAT DU FLUX</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOTEUR 4 TEMPS -->
+        <div class="card">
+          <span class="tag auto">Thermodynamique</span>
+          <h3>Cycle Beau de Rochas (4 Temps)</h3>
+          <canvas id="engineCanvas" class="sim-canvas" style="margin-top:0.75rem;"></canvas>
+          <div class="control-group" style="justify-content: space-between;">
+            <label for="rpmSlider">Régime moteur : <strong id="rpmVal">1 800 tr/min</strong></label>
+            <input type="range" id="rpmSlider" min="600" max="9000" step="200" value="1800" />
+          </div>
+          <div class="readout-grid">
+            <div>
+              <div class="readout-val" id="strokeName" style="color:var(--accent-auto); font-size:0.9rem;">ADMISSION</div>
+              <div class="readout-lbl">PHASE ACTIVE</div>
+            </div>
+            <div>
+              <div class="readout-val" id="freqVal">15 Hz</div>
+              <div class="readout-lbl">ALLUMAGES / SEC</div>
+            </div>
+            <div>
+              <div class="readout-val" id="tempVal">840 °C</div>
+              <div class="readout-lbl">TEMP. ÉCHAPPEMENT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : MINI-JEUX -->
+    <section id="games" class="tab-section">
+      <div class="section-header">
+        <h2>Zone Arcade & Défis Pilote</h2>
+        <p>Testez vos réflexes de départ sur grille, votre culture technique et vos capacités d'interception radar.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- JEU 1 : QUIZ -->
+        <div class="card">
+          <span class="tag aero">Culture Générale</span>
+          <h3>Quiz Ingénieur (<span id="quizScore">0</span>/6)</h3>
+          <p id="quizQuestion" style="margin: 1rem 0; font-weight: 600; min-height: 48px;"></p>
+          <div id="quizOptions"></div>
+          <button class="btn-primary" id="quizNextBtn" style="display:none; margin-top:0.5rem;">Question suivante</button>
+        </div>
+
+        <!-- JEU 2 : RÉFLEXES DÉPART -->
+        <div class="card">
+          <span class="tag auto">Réflexes Pilote</span>
+          <h3>Départ Grand Prix / Catapulte</h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.4rem;">
+            Appuyez sur le bouton dès que les 5 feux rouges s'éteignent !
+          </p>
+          <div class="lights-box">
+            <div class="light" id="l1"></div>
+            <div class="light" id="l2"></div>
+            <div class="light" id="l3"></div>
+            <div class="light" id="l4"></div>
+            <div class="light" id="l5"></div>
+          </div>
+          <div id="reactionResult" style="text-align:center; font-family:var(--font-mono); font-size:1.2rem; min-height:36px; margin-bottom:0.75rem; color:var(--accent-gold);">
+            Prêt sur la grille
+          </div>
+          <button class="btn-primary" id="reactionBtn">Lancer la procédure</button>
+        </div>
+
+        <!-- JEU 3 : RADAR INTERCEPTEUR -->
+        <div class="card">
+          <span class="tag aero">Arcade Radar</span>
+          <h3>Intercepteur Supersonique</h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin:0.4rem 0 0.75rem;">
+            Cliquez sur les cibles radar avant qu'elles ne franchissent le périmètre. Score : <strong id="radarScore" style="color:var(--accent-aero)">0</strong>
+          </p>
+          <canvas id="radarCanvas"></canvas>
+          <button class="btn-primary" id="radarStartBtn" style="margin-top:0.75rem;">Activer le Radar (30s)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    AéroDrive Studio — Projet interactif Auto & Aéronautique • Hébergeable directement sur GitHub Pages
+  </footer>
+
+  <script>
+    /* =========================================
+       1. NAVIGATION PAR ONGLETS
+       ========================================= */
+    const navButtons = document.querySelectorAll('#mainNav button');
+    const sections = document.querySelectorAll('.tab-section');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach(b => b.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        resizeCanvases();
+      });
+    });
+
+    /* =========================================
+       2. SOUFFLERIE INTERACTIVE (CANVAS)
+       ========================================= */
+    const windCanvas = document.getElementById('windCanvas');
+    const wCtx = windCanvas.getContext('2d');
+    const machSlider = document.getElementById('machSlider');
+    const machDisplay = document.getElementById('machDisplay');
+    const regimeBadge = document.getElementById('regimeBadge');
+    const btnProfileWing = document.getElementById('btnProfileWing');
+    const btnProfileCar = document.getElementById('btnProfileCar');
+
+    let profileMode = 'wing';
+    let machValue = 0.65;
+    let mousePos = { x: -1000, y: -1000 };
+    const particles = [];
+
+    function initWindParticles() {
+      particles.length = 0;
+      for (let i = 0; i < 140; i++) {
+        particles.push({
+          x: Math.random() * windCanvas.width,
+          y: Math.random() * windCanvas.height,
+          baseY: 0,
+          speedOffset: 0.85 + Math.random() * 0.3
+        });
+      }
+    }
+
+    windCanvas.addEventListener('mousemove', e => {
+      const rect = windCanvas.getBoundingClientRect();
+      mousePos.x = e.clientX - rect.left;
+      mousePos.y = e.clientY - rect.top;
+    });
+    windCanvas.addEventListener('mouseleave', () => { mousePos.x = -1000; });
+
+    btnProfileWing.addEventListener('click', () => {
+      profileMode = 'wing';
+      btnProfileWing.classList.add('active');
+      btnProfileCar.classList.remove('active');
+    });
+
+    btnProfileCar.addEventListener('click', () => {
+      profileMode = 'car';
+      btnProfileCar.classList.add('active');
+      btnProfileWing.classList.remove('active');
+    });
+
+    machSlider.addEventListener('input', e => {
+      machValue = parseFloat(e.target.value);
+      const kmh = Math.round(machValue * 1225);
+      machDisplay.textContent = `Mach ${machValue.toFixed(2)} (${kmh} km/h)`;
+      if (machValue < 0.85) {
+        regimeBadge.textContent = 'RÉGIME SUBSONIQUE';
+        regimeBadge.style.color = '#00e5ff';
+      } else if (machValue <= 1.2) {
+        regimeBadge.textContent = 'RÉGIME TRANSSONIQUE';
+        regimeBadge.style.color = '#f5b700';
+      } else {
+        regimeBadge.textContent = 'SUPERSONIQUE (ONDE DE CHOC)';
+        regimeBadge.style.color = '#ff5500';
+      }
+    });
+
+    function drawWindTunnel() {
+      const w = windCanvas.width;
+      const h = windCanvas.height;
+      wCtx.clearRect(0, 0, w, h);
+
+      // Grille télémétrique
+      wCtx.strokeStyle = 'rgba(30, 45, 69, 0.45)';
+      wCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 50) {
+        wCtx.beginPath(); wCtx.moveTo(x, 0); wCtx.lineTo(x, h); wCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 50) {
+        wCtx.beginPath(); wCtx.moveTo(0, y); wCtx.lineTo(w, y); wCtx.stroke();
+      }
+
+      const cx = w * 0.42;
+      const cy = h * 0.52;
+
+      // Onde de choc Mach si Mach >= 1.0
+      if (machValue >= 1.0) {
+        const angle = Math.asin(1 / machValue);
+        const shockLen = w * 0.65;
+        wCtx.save();
+        wCtx.strokeStyle = 'rgba(255, 85, 0, 0.65)';
+        wCtx.lineWidth = 2.5;
+        wCtx.setLineDash([6, 4]);
+        wCtx.beginPath();
+        wCtx.moveTo(cx - 80, cy);
+        wCtx.lineTo(cx - 80 + Math.cos(angle) * shockLen, cy - Math.sin(angle) * shockLen);
+        wCtx.moveTo(cx - 80, cy);
+        wCtx.lineTo(cx - 80 + Math.cos(angle) * shockLen, cy + Math.sin(angle) * shockLen);
+        wCtx.stroke();
+        wCtx.restore();
+      }
+
+      // Dessin du profil (Aile ou Hypercar)
+      wCtx.save();
+      wCtx.fillStyle = '#18263d';
+      wCtx.strokeStyle = profileMode === 'wing' ? '#00e5ff' : '#ff5500';
+      wCtx.lineWidth = 2.5;
+      wCtx.beginPath();
+      if (profileMode === 'wing') {
+        wCtx.moveTo(cx - 90, cy + 5);
+        wCtx.bezierCurveTo(cx - 85, cy - 45, cx + 10, cy - 35, cx + 110, cy + 5);
+        wCtx.bezierCurveTo(cx + 20, cy + 16, cx - 65, cy + 20, cx - 90, cy + 5);
+      } else {
+        // Silhouette Hypercar + aileron arrière
+        wCtx.moveTo(cx - 110, cy + 25);
+        wCtx.lineTo(cx - 105, cy + 5);
+        wCtx.quadraticCurveTo(cx - 60, cy - 5, cx - 20, cy - 32);
+        wCtx.quadraticCurveTo(cx + 35, cy - 35, cx + 95, cy - 10);
+        wCtx.lineTo(cx + 115, cy - 28);
+        wCtx.lineTo(cx + 115, cy + 25);
+        wCtx.closePath();
+      }
+      wCtx.fill();
+      wCtx.stroke();
+      wCtx.restore();
+
+      // Particules de flux d'air
+      const baseSpeed = 4 + machValue * 7;
+      particles.forEach(p => {
+        p.x += baseSpeed * p.speedOffset;
+        if (p.x > w) {
+          p.x = 0;
+          p.y = Math.random() * h;
+        }
+
+        // Déviation autour du profil
+        let dy = 0;
+        const dxObj = p.x - cx;
+        const dyObj = p.y - cy;
+        if (Math.abs(dxObj) < 130 && Math.abs(dyObj) < 75) {
+          const force = (1 - Math.abs(dxObj) / 130) * 28;
+          dy += dyObj < 0 ? -force : force * 0.6;
+        }
+
+        // Déviation autour du curseur souris
+        const dxM = p.x - mousePos.x;
+        const dyM = p.y - mousePos.y;
+        const distM = Math.hypot(dxM, dyM);
+        if (distM < 70) {
+          dy += (dyM / (distM || 1)) * (70 - distM) * 0.5;
+        }
+
+        const speedRatio = Math.min(1, (baseSpeed + Math.abs(dy) * 0.2) / 20);
+        wCtx.strokeStyle = speedRatio > 0.65 ? '#ff5500' : '#00e5ff';
+        wCtx.lineWidth = 1.6;
+        wCtx.beginPath();
+        wCtx.moveTo(p.x, p.y + dy);
+        wCtx.lineTo(p.x - baseSpeed * 2.2, p.y + dy * 0.85);
+        wCtx.stroke();
+      });
+
+      requestAnimationFrame(drawWindTunnel);
+    }
+
+    /* =========================================
+       3. ENCYCLOPÉDIE CULTURE & LÉGENDES
+       ========================================= */
+    const legends = [
+      {
+        name: 'Aérospatiale-BAC Concorde',
+        type: 'aero',
+        year: '1976',
+        speed: '2 179 km/h (Mach 2.04)',
+        speedPct: 88,
+        power: '4 × Rolls-Royce Olympus 593',
+        fact: 'En vol supersonique, la friction de l’air chauffait le fuselage jusqu’à 127 °C, allongeant l’avion de 24 cm.'
+      },
+      {
+        name: 'Lockheed SR-71 Blackbird',
+        type: 'aero',
+        year: '1966',
+        speed: '3 540 km/h (Mach 3.32)',
+        speedPct: 100,
+        power: '2 × Pratt & Whitney J58',
+        fact: 'Construit à 85 % en titane, ses réservoirs fuyaient volontairement au sol avant que la dilatation thermique ne les rende étanches en vol.'
+      },
+      {
+        name: 'Bugatti Chiron Super Sport 300+',
+        type: 'auto',
+        year: '2019',
+        speed: '490,48 km/h',
+        speedPct: 72,
+        power: 'W16 8.0L Quadri-Turbo (1 600 ch)',
+        fact: 'À vitesse maximale, ses pneus Michelin spéciaux subissent une force centrifuge de 4 100 G et le réservoir se vide en 9 minutes.'
+      },
+      {
+        name: 'Porsche 919 Hybrid Evo',
+        type: 'auto',
+        year: '2018',
+        speed: '369,4 km/h (Record Spa)',
+        speedPct: 64,
+        power: 'V4 2.0L Turbo + Hybride (1 160 ch)',
+        fact: 'Libérée des brides du règlement WEC, elle a battu le record absolu du Nürburgring Nordschleife en 5 min 19 s 55.'
+      },
+      {
+        name: 'Airbus A380-800',
+        type: 'aero',
+        year: '2007',
+        speed: '1 020 km/h (Mach 0.89)',
+        speedPct: 76,
+        power: '4 × Rolls-Royce Trent 900',
+        fact: 'Ses ailes de 845 m² produisent assez de portance pour faire décoller 575 tonnes, soit l’équivalent de 380 voitures.'
+      },
+      {
+        name: 'Ferrari F40',
+        type: 'auto',
+        year: '1987',
+        speed: '324 km/h',
+        speedPct: 58,
+        power: 'V8 2.9L Bi-Turbo (478 ch)',
+        fact: 'Dernière Ferrari approuvée par Enzo Ferrari : aucune assistance électronique, poignées de porte remplacées par un simple câble.'
+      }
+    ];
+
+    const encyclopediaGrid = document.getElementById('encyclopediaGrid');
+    const filterButtons = document.querySelectorAll('.filter-bar button');
+
+    function renderEncyclopedia(filter = 'all') {
+      encyclopediaGrid.innerHTML = '';
+      legends
+        .filter(item => filter === 'all' || item.type === filter)
+        .forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <span class="tag ${item.type}">${item.type === 'aero' ? 'Aéronautique' : 'Automobile'} • ${item.year}</span>
+            <h3>${item.name}</h3>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.35rem;">${item.power}</p>
+            <div class="stat-row">
+              <div class="stat-label"><span>Vitesse de pointe</span><strong>${item.speed}</strong></div>
+              <div class="progress-bg"><div class="progress-fill" style="width:${item.speedPct}%"></div></div>
+            </div>
+            <div class="fact-box">« ${item.fact} »</div>
+          `;
+          encyclopediaGrid.appendChild(card);
+        });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderEncyclopedia(btn.dataset.filter);
+      });
+    });
+
+    /* =========================================
+       4. LABORATOIRE PHYSIQUE (NACA + MOTEUR)
+       ========================================= */
+    const nacaCanvas = document.getElementById('nacaCanvas');
+    const nCtx = nacaCanvas.getContext('2d');
+    const aoaSlider = document.getElementById('aoaSlider');
+    let aoa = 6;
+
+    aoaSlider.addEventListener('input', e => {
+      aoa = parseInt(e.target.value, 10);
+      document.getElementById('aoaVal').textContent = `${aoa}°`;
+      const stalled = aoa > 15;
+      const cl = stalled ? (1.65 - (aoa - 15) * 0.14).toFixed(2) : (0.11 * aoa).toFixed(2);
+      const cd = (0.015 + Math.pow(aoa / 16, 2) * (stalled ? 0.25 : 0.08)).toFixed(3);
+      document.getElementById('clVal').textContent = cl;
+      document.getElementById('cdVal').textContent = cd;
+      const stallEl = document.getElementById('stallVal');
+      stallEl.textContent = stalled ? 'DÉCROCHAGE !' : 'LAMINAIRE';
+      stallEl.style.color = stalled ? '#ff1744' : '#00e676';
+    });
+
+    let nacaPhase = 0;
+    function drawNaca() {
+      const w = nacaCanvas.width;
+      const h = nacaCanvas.height;
+      nCtx.clearRect(0, 0, w, h);
+      nacaPhase += 3;
+
+      const cx = w * 0.45;
+      const cy = h * 0.52;
+      const stalled = aoa > 15;
+
+      // Filets d'air
+      for (let i = -3; i <= 3; i++) {
+        const y0 = cy + i * 24;
+        nCtx.strokeStyle = stalled && i < 0 ? 'rgba(255, 23, 68, 0.55)' : 'rgba(0, 229, 255, 0.45)';
+        nCtx.lineWidth = 1.5;
+        nCtx.beginPath();
+        for (let x = 0; x < w; x += 12) {
+          let y = y0;
+          const dx = x - cx;
+          if (dx > -70 && dx < 90) {
+            y -= Math.sin(((dx + 70) / 160) * Math.PI) * (aoa * 1.1);
+          }
+          if (stalled && dx > 10 && i <= 0) {
+            y += Math.sin((x + nacaPhase * 2) * 0.12) * 14;
+          }
+          if (x === 0) nCtx.moveTo(x, y);
+          else nCtx.lineTo(x, y);
+        }
+        nCtx.stroke();
+      }
+
+      // Profil incliné
+      nCtx.save();
+      nCtx.translate(cx, cy);
+      nCtx.rotate((-aoa * Math.PI) / 180);
+      nCtx.fillStyle = '#1e2f4d';
+      nCtx.strokeStyle = '#00e5ff';
+      nCtx.lineWidth = 2;
+      nCtx.beginPath();
+      nCtx.moveTo(-75, 0);
+      nCtx.bezierCurveTo(-70, -28, 15, -22, 85, 0);
+      nCtx.bezierCurveTo(15, 12, -55, 14, -75, 0);
+      nCtx.fill();
+      nCtx.stroke();
+      nCtx.restore();
+
+      requestAnimationFrame(drawNaca);
+    }
+
+    // Moteur 4 temps
+    const engineCanvas = document.getElementById('engineCanvas');
+    const eCtx = engineCanvas.getContext('2d');
+    const rpmSlider = document.getElementById('rpmSlider');
+    let rpm = 1800;
+    let crankAngle = 0;
+
+    rpmSlider.addEventListener('input', e => {
+      rpm = parseInt(e.target.value, 10);
+      document.getElementById('rpmVal').textContent = `${rpm.toLocaleString('fr-FR')} tr/min`;
+      document.getElementById('freqVal').textContent = `${Math.round(rpm / 120)} Hz`;
+      document.getElementById('tempVal').textContent = `${Math.round(620 + (rpm / 9000) * 360)} °C`;
+    });
+
+    function drawEngine() {
+      const w = engineCanvas.width;
+      const h = engineCanvas.height;
+      eCtx.clearRect(0, 0, w, h);
+
+      crankAngle = (crankAngle + (rpm / 1800) * 0.06) % (Math.PI * 4);
+      const cycleDeg = (crankAngle * 180) / Math.PI; // 0 à 720°
+
+      let phase = 'ADMISSION';
+      let chamberColor = 'rgba(0, 229, 255, 0.25)';
+      if (cycleDeg >= 180 && cycleDeg < 360) {
+        phase = 'COMPRESSION';
+        chamberColor = 'rgba(245, 183, 0, 0.35)';
+      } else if (cycleDeg >= 360 && cycleDeg < 540) {
+        phase = 'COMBUSTION';
+        chamberColor = cycleDeg < 410 ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 85, 0, 0.55)';
+      } else if (cycleDeg >= 540) {
+        phase = 'ÉCHAPPEMENT';
+        chamberColor = 'rgba(139, 155, 180, 0.3)';
+      }
+      document.getElementById('strokeName').textContent = phase;
+
+      const cx = w * 0.5;
+      const crankY = h * 0.72;
+      const crankR = 26;
+      const rodLen = 68;
+      const pinX = cx + Math.sin(crankAngle) * crankR;
+      const pinY = crankY - Math.cos(crankAngle) * crankR;
+      const pistonY = pinY - Math.sqrt(rodLen * rodLen - Math.pow(pinX - cx, 2));
+
+      // Chambre de combustion
+      const topY = 28;
+      eCtx.fillStyle = chamberColor;
+      eCtx.fillRect(cx - 34, topY, 68, Math.max(8, pistonY - topY));
+
+      // Parois cylindre
+      eCtx.strokeStyle = '#3c547a';
+      eCtx.lineWidth = 3;
+      eCtx.strokeRect(cx - 35, topY, 70, 125);
+
+      // Bougie d'allumage
+      eCtx.fillStyle = cycleDeg >= 355 && cycleDeg <= 375 ? '#fff' : '#00e5ff';
+      eCtx.fillRect(cx - 4, topY - 12, 8, 16);
+
+      // Bielle & vilebrequin
+      eCtx.strokeStyle = '#8b9bb4';
+      eCtx.lineWidth = 5;
+      eCtx.beginPath();
+      eCtx.moveTo(cx, crankY);
+      eCtx.lineTo(pinX, pinY);
+      eCtx.lineTo(cx, pistonY + 12);
+      eCtx.stroke();
+
+      // Piston
+      eCtx.fillStyle = '#cbd5e1';
+      eCtx.fillRect(cx - 32, pistonY, 64, 24);
+
+      requestAnimationFrame(drawEngine);
+    }
+
+    /* =========================================
+       5. MINI-JEUX (QUIZ, RÉFLEXES, RADAR)
+       ========================================= */
+    // --- JEU 1 : QUIZ ---
+    const quizData = [
+      {
+        q: 'Quel principe physique permet à une aile d’avion de générer de la portance ?',
+        opts: ['Le principe de Bernoulli & l’action-réaction', 'La force centrifuge terrestre', 'La magnétostriction'],
+        ans: 0
+      },
+      {
+        q: 'Quelle voiture détient le record absolu du tour sur le Nürburgring Nordschleife (5m19s) ?',
+        opts: ['Mercedes-AMG One', 'Porsche 919 Hybrid Evo', 'Aston Martin Valkyrie'],
+        ans: 1
+      },
+      {
+        q: 'Que signifie un nombre de Mach égal à 1.0 ?',
+        opts: ['1 000 km/h exactement', 'La vitesse locale du son dans l’air', 'Deux fois la vitesse du son'],
+        ans: 1
+      },
+      {
+        q: 'À quoi sert le DRS (Drag Reduction System) en Formule 1 ?',
+        opts: ['Refroidir les freins carbone', 'Ouvrir le volet de l’aileron arrière pour réduire la traînée', 'Injecter du protoxyde d’azote'],
+        ans: 1
+      },
+      {
+        q: 'Quel matériau compose majoritairement le fuselage du Boeing 787 et de l’Airbus A350 ?',
+        opts: ['Acier inoxydable', 'Composites à fibre de carbone', 'Alliage de magnésium'],
+        ans: 1
+      },
+      {
+        q: 'Quel moteur équipe la légendaire Mazda 787B victorieuse au Mans en 1991 ?',
+        opts: ['Un V12 atmosphérique', 'Un moteur rotatif quadri-rotor Wankel', 'Un V8 bi-turbo'],
+        ans: 1
+      }
+    ];
+
+    let qIdx = 0;
+    let qScore = 0;
+    const quizQuestion = document.getElementById('quizQuestion');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizNextBtn = document.getElementById('quizNextBtn');
+
+    function loadQuiz() {
+      quizNextBtn.style.display = 'none';
+      if (qIdx >= quizData.length) {
+        quizQuestion.textContent = `Session terminée ! Score final : ${qScore} / ${quizData.length}`;
+        quizOptions.innerHTML = '';
+        quizNextBtn.textContent = 'Rejouer le Quiz';
+        quizNextBtn.style.display = 'block';
+        return;
+      }
+      const item = quizData[qIdx];
+      quizQuestion.textContent = `${qIdx + 1}. ${item.q}`;
+      quizOptions.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          const allBtns = quizOptions.querySelectorAll('button');
+          allBtns.forEach(b => (b.disabled = true));
+          if (i === item.ans) {
+            btn.classList.add('correct');
+            qScore++;
+            document.getElementById('quizScore').textContent = qScore;
+          } else {
+            btn.classList.add('wrong');
+            allBtns[item.ans].classList.add('correct');
+          }
+          quizNextBtn.textContent = qIdx === quizData.length - 1 ? 'Voir le résultat' : 'Question suivante';
+          quizNextBtn.style.display = 'block';
+        });
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    quizNextBtn.addEventListener('click', () => {
+      if (qIdx >= quizData.length) {
+        qIdx = 0;
+        qScore = 0;
+        document.getElementById('quizScore').textContent = '0';
+      } else {
+        qIdx++;
+      }
+      loadQuiz();
+    });
+
+    // --- JEU 2 : RÉFLEXES DÉPART F1 ---
+    const lights = [1, 2, 3, 4, 5].map(n => document.getElementById(`l${n}`));
+    const reactionBtn = document.getElementById('reactionBtn');
+    const reactionResult = document.getElementById('reactionResult');
+    let startState = 'idle'; // idle | sequence | go
+    let goTimestamp = 0;
+    let seqTimers = [];
+
+    reactionBtn.addEventListener('click', () => {
+      if (startState === 'idle') {
+        startState = 'sequence';
+        lights.forEach(l => l.classList.remove('on'));
+        reactionResult.textContent = 'Attention aux feux...';
+        reactionResult.style.color = '#8b9bb4';
+        reactionBtn.textContent = 'CLIQUEZ À L’EXTINCTION !';
+
+        lights.forEach((light, idx) => {
+          seqTimers.push(setTimeout(() => light.classList.add('on'), (idx + 1) * 550));
+        });
+
+        const randomDelay = 5 * 550 + 600 + Math.random() * 1800;
+        seqTimers.push(
+          setTimeout(() => {
+            lights.forEach(l => l.classList.remove('on'));
+            startState = 'go';
+            goTimestamp = performance.now();
+          }, randomDelay)
+        );
+      } else if (startState === 'sequence') {
+        seqTimers.forEach(clearTimeout);
+        seqTimers = [];
+        lights.forEach(l => l.classList.remove('on'));
+        startState = 'idle';
+        reactionResult.textContent = 'FAUX DÉPART ! (Pénalité 5s)';
+        reactionResult.style.color = '#ff1744';
+        reactionBtn.textContent = 'Recommencer';
+      } else if (startState === 'go') {
+        const ms = Math.round(performance.now() - goTimestamp);
+        startState = 'idle';
+        const verdict = ms < 210 ? 'Réaction niveau Pilote F1 !' : ms < 320 ? 'Très bon envol' : 'Un peu lent sur l’embrayage';
+        reactionResult.textContent = `${ms} ms — ${verdict}`;
+        reactionResult.style.color = '#00e676';
+        reactionBtn.textContent = 'Nouveau départ';
+      }
+    });
+
+    // --- JEU 3 : RADAR INTERCEPTEUR ---
+    const radarCanvas = document.getElementById('radarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+    const radarStartBtn = document.getElementById('radarStartBtn');
+    let radarActive = false;
+    let radarSweep = 0;
+    let radarPoints = 0;
+    let radarTime = 30;
+    let blips = [];
+    let radarInterval = null;
+
+    radarStartBtn.addEventListener('click', () => {
+      if (radarActive) return;
+      radarActive = true;
+      radarPoints = 0;
+      radarTime = 30;
+      blips = [];
+      document.getElementById('radarScore').textContent = '0';
+      radarStartBtn.disabled = true;
+
+      radarInterval = setInterval(() => {
+        radarTime--;
+        radarStartBtn.textContent = `Radar actif (${radarTime}s)`;
+        if (blips.length < 4) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.min(radarCanvas.width, radarCanvas.height) * 0.44;
+          blips.push({
+            x: radarCanvas.width / 2 + Math.cos(angle) * dist,
+            y: radarCanvas.height / 2 + Math.sin(angle) * dist,
+            speed: 0.45 + Math.random() * 0.45
+          });
+        }
+        if (radarTime <= 0) {
+          clearInterval(radarInterval);
+          radarActive = false;
+          radarStartBtn.disabled = false;
+          radarStartBtn.textContent = 'Relancer le Radar (30s)';
+        }
+      }, 1000);
+    });
+
+    radarCanvas.addEventListener('click', e => {
+      if (!radarActive) return;
+      const rect = radarCanvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (radarCanvas.width / rect.width);
+      const my = (e.clientY - rect.top) * (radarCanvas.height / rect.height);
+
+      for (let i = blips.length - 1; i >= 0; i--) {
+        if (Math.hypot(blips[i].x - mx, blips[i].y - my) < 22) {
+          blips.splice(i, 1);
+          radarPoints += 100;
+          document.getElementById('radarScore').textContent = radarPoints;
+          break;
+        }
+      }
+    });
+
+    function drawRadar() {
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(cx, cy) - 10;
+
+      rCtx.fillStyle = 'rgba(6, 11, 18, 0.25)';
+      rCtx.fillRect(0, 0, w, h);
+
+      // Cercles concentriques
+      rCtx.strokeStyle = 'rgba(0, 229, 255, 0.22)';
+      rCtx.lineWidth = 1;
+      [0.33, 0.66, 1].forEach(ratio => {
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, maxR * ratio, 0, Math.PI * 2);
+        rCtx.stroke();
+      });
+
+      // Faisceau rotatif
+      radarSweep = (radarSweep + 0.04) % (Math.PI * 2);
+      rCtx.strokeStyle = '#00e5ff';
+      rCtx.lineWidth = 2;
+      rCtx.beginPath();
+      rCtx.moveTo(cx, cy);
+      rCtx.lineTo(cx + Math.cos(radarSweep) * maxR, cy + Math.sin(radarSweep) * maxR);
+      rCtx.stroke();
+
+      // Cibles hostiles
+      for (let i = blips.length - 1; i >= 0; i--) {
+        const b = blips[i];
+        const ang = Math.atan2(cy - b.y, cx - b.x);
+        b.x += Math.cos(ang) * b.speed;
+        b.y += Math.sin(ang) * b.speed;
+
+        rCtx.fillStyle = '#ff5500';
+        rCtx.beginPath();
+        rCtx.arc(b.x, b.y, 6, 0, Math.PI * 2);
+        rCtx.fill();
+
+        if (Math.hypot(cx - b.x, cy - b.y) < 10) {
+          blips.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(drawRadar);
+    }
+
+    /* =========================================
+       6. INITIALISATION & REDIMENSIONNEMENT
+       ========================================= */
+    function resizeCanvases() {
+      [windCanvas, nacaCanvas, engineCanvas, radarCanvas].forEach(c => {
+        if (c && c.parentElement) {
+          c.width = c.parentElement.clientWidth;
+        }
+      });
+      windCanvas.height = 360;
+      nacaCanvas.height = 240;
+      engineCanvas.height = 240;
+      radarCanvas.height = 220;
+      initWindParticles();
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    renderEncyclopedia();
+    loadQuiz();
+    drawWindTunnel();
+    drawNaca();
+    drawEngine();
+    drawRadar();
+  </script>
+</body>
+</html>
