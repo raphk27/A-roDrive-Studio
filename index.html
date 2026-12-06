@@ -1,1382 +1,1506 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#38bdf8">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pistons & Réacteurs">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" href="./jeulogo.png">
-<link rel="apple-touch-icon" href="./jeulogo.png">
-<title>Pistons &amp; Réacteurs — Monde Ouvert RPG</title>
-<style>
-:root{
-  --ui-bg:rgba(255,255,255,0.96);
-  --ui-bd:#1e293b;
-  --tx:#0f172a;
-  --mu:#475569;
-  --blue:#0284c7;
-  --red:#dc2626;
-  --gold:#f59e0b;
-  --ok:#16a34a;
-  --gem:#8b5cf6;
-  --m:ui-monospace,Consolas,monospace
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;width:100%;overflow:hidden;background:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;touch-action:none}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pistons & Réacteurs" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./jeulogo.png" />
+  <link rel="apple-touch-icon" href="./jeulogo.png" />
+  <title>Pistons & Réacteurs — RPG Top-Down</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Press Start 2P', monospace;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-#gameWrap{
-  position:relative;width:100vw;height:100dvh;max-width:820px;margin:0 auto;
-  overflow:hidden;background:#38bdf8;box-shadow:0 0 60px rgba(0,0,0,.8)
-}
-#worldCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0b0f19;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+    }
 
-/* ==========================================================================
-   HUD POKÉMON-LIKE MONDE OUVERT
-   ========================================================================== */
-.hud-zone{
-  position:absolute;top:calc(env(safe-area-inset-top,8px) + 10px);left:12px;
-  display:flex;align-items:center;gap:10px;
-  background:var(--ui-bg);border:3px solid var(--ui-bd);border-radius:14px;
-  padding:6px 14px 6px 8px;box-shadow:0 4px 0 rgba(15,23,42,.28);z-index:10
-}
-.emblem{
-  width:34px;height:34px;border-radius:50%;border:2.5px solid #0f172a;
-  background:linear-gradient(180deg,#ef4444 0%,#ef4444 46%,#0f172a 46%,#0f172a 54%,#ffffff 54%,#ffffff 100%);
-  display:grid;place-items:center;flex-shrink:0
-}
-.emblem::after{content:'';width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid #0f172a}
-.zone-title{font-weight:900;font-size:.96rem;color:var(--tx);line-height:1.1}
-.zone-sub{font-size:.72rem;color:var(--mu);font-weight:700}
+    #gameContainer {
+      position: relative;
+      width: 1024px;
+      height: 576px;
+      max-width: 100vw;
+      max-height: 100dvh;
+      background: #1e293b;
+      border: 4px solid #000;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
 
-/* RESSOURCES & RACCOURCIS */
-.res-strip{
-  position:absolute;top:calc(env(safe-area-inset-top,8px) + 64px);left:12px;
-  display:flex;flex-wrap:wrap;gap:5px;max-width:65%;z-index:10
-}
-.res-badge{
-  background:rgba(15,23,42,.84);backdrop-filter:blur(4px);color:#fff;
-  border:1.5px solid rgba(255,255,255,.65);
-  padding:4px 8px;border-radius:99px;font:800 .7rem var(--m);cursor:pointer;
-  box-shadow:0 2px 6px rgba(0,0,0,.25)
-}
-.res-badge.gem{border-color:#c4b5fd;color:#ede9fe}
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
 
-/* ÉQUIPE DE 3 VÉHICULES / AVIONS À GAUCHE */
-.party-col{
-  position:absolute;left:12px;top:45%;transform:translateY(-50%);
-  display:flex;flex-direction:column;gap:7px;z-index:10
-}
-.party-slot{
-  display:flex;align-items:center;gap:7px;
-  background:rgba(15,23,42,.84);backdrop-filter:blur(4px);
-  border:2.5px solid rgba(255,255,255,.8);border-radius:12px;
-  padding:5px 9px 5px 6px;color:#fff;cursor:pointer;
-  transition:transform .12s,border-color .15s;box-shadow:0 4px 10px rgba(0,0,0,.28)
-}
-.party-slot.active{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.6);transform:scale(1.05)}
-.party-slot.ko{opacity:.5;border-color:#ef4444}
-.slot-icon{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:1.05rem;border:1.5px solid rgba(255,255,255,.4)}
-.slot-lvl{font:900 .74rem var(--m);margin-bottom:2px;display:flex;justify-content:space-between;gap:5px}
-.slot-hp{width:56px;height:5px;background:#334155;border-radius:99px;overflow:hidden}
-.slot-hp i{display:block;height:100%;background:#22c55e;transition:width .25s}
-.slot-xp{width:56px;height:3px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:2px}
-.slot-xp i{display:block;height:100%;background:#38bdf8;transition:width .25s}
+    /* Transition de combat façon Pokémon */
+    #overlappingDiv {
+      background-color: #000;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: opacity 0.18s linear;
+    }
 
-/* HORLOGE & MINIMAP EN HAUT À DROITE */
-.top-right{
-  position:absolute;top:calc(env(safe-area-inset-top,8px) + 10px);right:12px;
-  display:flex;flex-direction:column;align-items:flex-end;gap:7px;z-index:10
-}
-.clock-box{
-  background:rgba(15,23,42,.86);backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.75);
-  border-radius:12px;padding:5px 10px;color:#fff;font:800 .74rem var(--m);
-  text-align:right;box-shadow:0 4px 10px rgba(0,0,0,.25)
-}
-.minimap-wrap{
-  width:86px;height:86px;border-radius:50%;
-  border:3px solid #fff;box-shadow:0 5px 16px rgba(0,0,0,.38);
-  overflow:hidden;background:#0ea5e9;cursor:pointer
-}
-#minimapCanvas{width:100%;height:100%;display:block}
+    /* HUD Top-Down (Région, Argent, Équipe) */
+    #topHud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
 
-/* BOUTON SORTIR DU VÉHICULE / ENTRER DANS MA MAISON */
-.mode-dock{
-  position:absolute;right:12px;top:45%;transform:translateY(-50%);
-  display:flex;flex-direction:column;gap:7px;z-index:12
-}
-.dock-btn{
-  background:rgba(255,255,255,.94);border:2.5px solid var(--ui-bd);border-radius:12px;
-  padding:7px 10px;font-weight:900;font-size:.74rem;color:var(--tx);
-  box-shadow:0 4px 0 rgba(15,23,42,.25);cursor:pointer;display:flex;align-items:center;gap:6px
-}
-.dock-btn:active{transform:translateY(2px);box-shadow:none}
-.dock-btn.highlight{background:#fef08a;border-color:#ca8a04;animation:pulseBtn .9s infinite alternate}
-@keyframes pulseBtn{to{transform:scale(1.06)}}
+    .retro-box {
+      background: #ffffff;
+      border: 4px solid #000000;
+      box-shadow: inset -4px -4px 0px #cbd5e1, 4px 4px 0px rgba(0, 0, 0, 0.5);
+      padding: 10px 12px;
+      color: #0f172a;
+      pointer-events: auto;
+    }
 
-/* BOÎTE DE DIALOGUE POKÉMON + TOUCHES A / X / B / Y */
-.dialog-box{
-  position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,10px) + 12px);
-  display:flex;align-items:stretch;gap:9px;z-index:15
-}
-.dialog-panel{
-  flex:1;background:var(--ui-bg);border:3px solid var(--ui-bd);border-radius:16px;
-  padding:11px 14px;box-shadow:0 6px 0 rgba(15,23,42,.32);position:relative;
-  display:flex;flex-direction:column;justify-content:center;min-height:84px;cursor:pointer
-}
-.dialog-speaker{font:900 .7rem var(--m);color:#0284c7;text-transform:uppercase;margin-bottom:2px}
-.dialog-text{font-size:.88rem;font-weight:700;color:var(--tx);line-height:1.34}
-.dialog-arrow{
-  position:absolute;right:12px;bottom:8px;color:#dc2626;font-size:.85rem;
-  animation:bounce .55s infinite alternate
-}
-@keyframes bounce{to{transform:translateY(4px)}}
+    .zone-name {
+      font-size: 11px;
+      color: #dc2626;
+      margin-bottom: 6px;
+    }
 
-.pad-col{
-  display:grid;grid-template-columns:1fr 1fr;gap:6px;
-  background:rgba(15,23,42,.86);backdrop-filter:blur(4px);
-  border:2px solid rgba(255,255,255,.7);border-radius:16px;padding:8px;
-  box-shadow:0 6px 14px rgba(0,0,0,.3)
-}
-.pad-btn{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;
-  padding:5px 7px;color:#fff;font-weight:800;font-size:.66rem;cursor:pointer
-}
-.pad-btn:active{transform:scale(.92)}
-.pad-btn.talk-ready{background:#16a34a;border-color:#86efac;animation:pulseBtn .7s infinite alternate}
-.key-cap{
-  width:22px;height:22px;border-radius:50%;background:#f8fafc;color:#0f172a;
-  font:900 .72rem var(--m);display:grid;place-items:center
-}
-.key-cap.a{background:#4ade80;color:#0f172a}
-.key-cap.x{background:#38bdf8;color:#0f172a}
-.key-cap.b{background:#f87171;color:#fff}
-.key-cap.y{background:#facc15;color:#0f172a}
+    .zone-sub {
+      font-size: 9px;
+      color: #334155;
+      line-height: 1.5;
+    }
 
-/* ==========================================================================
-   ÉCRAN DE COMBAT POKÉMON
-   ========================================================================== */
-#battleOverlay{
-  position:absolute;inset:0;
-  background:linear-gradient(180deg,#38bdf8 0%,#bae6fd 46%,#86efac 46%,#22c55e 100%);
-  display:none;flex-direction:column;justify-content:space-between;padding:14px;z-index:30
-}
-#battleOverlay.on{display:flex;animation:flashBattle .35s ease}
-@keyframes flashBattle{0%{filter:brightness(3) contrast(1.5)}50%{filter:invert(1)}100%{filter:none}}
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 9px;
+      align-items: center;
+    }
 
-.b-card{
-  background:var(--ui-bg);border:3px solid var(--ui-bd);border-radius:14px;
-  padding:8px 12px;width:240px;box-shadow:0 5px 0 rgba(15,23,42,.28)
-}
-.b-hp{width:100%;height:9px;background:#cbd5e1;border-radius:99px;overflow:hidden;margin-top:4px}
-.b-hp i{display:block;height:100%;background:#16a34a;transition:width .3s}
-.b-stage{flex:1;display:flex;align-items:center;justify-content:space-around;position:relative}
-.b-platform{
-  width:130px;height:34px;background:rgba(15,23,42,.22);border-radius:50%;
-  position:absolute;bottom:14px;z-index:1
-}
-.shake{animation:shake .32s}@keyframes shake{20%{transform:translateX(-9px)}60%{transform:translateX(9px)}}
-.b-moves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.b-move{
-  background:#fff;border:2.5px solid var(--ui-bd);border-radius:12px;padding:9px 10px;
-  text-align:left;font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 3px 0 rgba(15,23,42,.22)
-}
-.b-move:active:not(:disabled){transform:translateY(2px);box-shadow:none}
-.b-move:disabled{opacity:.45}
-.b-move span{display:block;font:.68rem var(--m);color:var(--mu);margin-top:2px}
-.b-actions-bar{display:flex;gap:8px;margin-top:8px}
-.b-sub-btn{
-  flex:1;padding:8px;border-radius:10px;border:2.5px solid var(--ui-bd);
-  background:#fef3c7;font-weight:900;font-size:.78rem;cursor:pointer;box-shadow:0 3px 0 rgba(15,23,42,.2)
-}
-.b-sub-btn:disabled{opacity:.4}
+    .mini-btn {
+      background: #f1f5f9;
+      border: 3px solid #000;
+      padding: 6px 8px;
+      font-size: 9px;
+      cursor: pointer;
+    }
+    .mini-btn:active {
+      background: #cbd5e1;
+      transform: translateY(2px);
+    }
 
-/* ==========================================================================
-   MODALES POKÉNAV (VILLES, CUSTOM, MAISON, MISSIONS, BOUTIQUE/DON, SOCIAL)
-   ========================================================================== */
-.modal{
-  position:absolute;inset:0;background:rgba(15,23,42,.76);backdrop-filter:blur(5px);
-  display:none;align-items:center;justify-content:center;padding:12px;z-index:40
-}
-.modal.on{display:flex}
-.modal-box{
-  background:#fff;border:3px solid var(--ui-bd);border-radius:18px;
-  width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;padding:15px;
-  box-shadow:0 14px 35px rgba(0,0,0,.4)
-}
-.m-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0}
-.m-tab{padding:7px 2px;border-radius:9px;border:2px solid #cbd5e1;background:#f1f5f9;font-weight:800;font-size:.68rem;cursor:pointer;text-align:center}
-.m-tab.on{background:#0284c7;color:#fff;border-color:#0284c7}
-.item-card{border:2px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc}
-.btn-act{background:#0284c7;color:#fff;border:none;padding:8px 11px;border-radius:9px;font-weight:800;font-size:.75rem;cursor:pointer;white-space:nowrap}
-.btn-act.gold{background:#f59e0b}
-.btn-act.ok{background:#16a34a}
-.btn-act.gem{background:#7c3aed}
-.btn-act.red{background:#dc2626}
-.btn-act:disabled{opacity:.4;cursor:not-allowed}
-input,select{width:100%;padding:8px 10px;border:2px solid #cbd5e1;border-radius:10px;font:.84rem var(--m);margin:4px 0;background:#fff}
-.apple-pay-btn{
-  background:#000;color:#fff;border:none;border-radius:10px;padding:9px 14px;
-  font-weight:800;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px
-}
-</style>
+    /* Boîte de dialogue PNJ & Système style Pokémon GBA/DS */
+    #characterDialogueBox {
+      background-color: #ffffff;
+      height: 148px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-top: 4px solid #000000;
+      box-shadow: inset 0 4px 0 #e2e8f0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px;
+      z-index: 20;
+      cursor: pointer;
+    }
+
+    #speakerTag {
+      font-size: 10px;
+      color: #0284c7;
+      margin-bottom: 8px;
+    }
+
+    #dialogueContent {
+      font-size: 12px;
+      line-height: 1.7;
+      color: #0f172a;
+    }
+
+    #dialogueNext {
+      align-self: flex-end;
+      font-size: 10px;
+      color: #dc2626;
+      animation: blink 0.7s infinite alternate;
+    }
+    @keyframes blink { to { opacity: 0.2; } }
+
+    /* Contrôles Tactiles D-Pad + Boutons A / B (Mobile & Souris) */
+    #touchControls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 2px;
+      pointer-events: auto;
+      opacity: 0.85;
+    }
+
+    .dpad-btn {
+      background: #1e293b;
+      border: 3px solid #000;
+      color: #fff;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: inset -2px -2px 0 #0f172a;
+    }
+    .dpad-btn:active { background: #475569; }
+
+    .action-btns {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+      opacity: 0.9;
+    }
+
+    .ab-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 4px solid #000;
+      font-size: 13px;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #000;
+    }
+    .ab-btn:active { transform: translateY(3px); box-shadow: none; }
+    .btn-a { background: #16a34a; }
+    .btn-b { background: #dc2626; }
+
+    /* ========================================================================
+       INTERFACE DE COMBAT STYLE CHRIS COURSES (DRAGGLE / EMBY -> VOITURES / AVIONS)
+       ======================================================================== */
+    #userInterface {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 18;
+    }
+
+    .battle-hud-enemy {
+      background-color: #ffffff;
+      width: 310px;
+      position: absolute;
+      top: 32px;
+      left: 32px;
+      border: 4px solid #000000;
+      box-shadow: inset -4px -4px 0 #cbd5e1;
+      padding: 12px 14px;
+    }
+
+    .battle-hud-player {
+      background-color: #ffffff;
+      width: 310px;
+      position: absolute;
+      bottom: 162px;
+      right: 32px;
+      border: 4px solid #000000;
+      box-shadow: inset -4px -4px 0 #cbd5e1;
+      padding: 12px 14px;
+    }
+
+    .b-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .hp-track {
+      height: 8px;
+      background-color: #cbd5e1;
+      border: 2px solid #000;
+      position: relative;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background-color: #16a34a;
+      width: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .battle-bottom-bar {
+      background-color: #ffffff;
+      height: 144px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-top: 4px solid #000000;
+      display: flex;
+    }
+
+    #dialogueBox {
+      position: absolute;
+      inset: 0;
+      background-color: #ffffff;
+      padding: 18px 22px;
+      display: none;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1.7;
+      z-index: 5;
+    }
+
+    #attacksBox {
+      width: 65%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    #attacksBox button {
+      background: #fff;
+      border: 0;
+      border-right: 2px solid #e2e8f0;
+      border-bottom: 2px solid #e2e8f0;
+      cursor: pointer;
+      font-size: 10px;
+      padding: 8px;
+      text-align: left;
+    }
+    #attacksBox button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .type-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 35%;
+      border-left: 4px solid #000000;
+      padding: 8px;
+      text-align: center;
+      gap: 8px;
+    }
+
+    /* Modale Carte des Régions & Garage */
+    #modalOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    #modalOverlay.on { display: flex; }
+
+    .modal-window {
+      background: #fff;
+      border: 4px solid #000;
+      box-shadow: inset -4px -4px 0 #cbd5e1;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90%;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .region-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .region-card {
+      border: 3px solid #000;
+      padding: 10px;
+      background: #f8fafc;
+      font-size: 9px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .region-card:hover { background: #e0f2fe; }
+    .region-card.active { background: #fef08a; }
+  </style>
 </head>
 <body>
+  <div id="gameContainer">
+    <div id="overlappingDiv"></div>
+    <canvas id="gameCanvas" width="1024" height="576"></canvas>
 
-<div id="gameWrap">
-  <canvas id="worldCanvas"></canvas>
+    <!-- HUD TOP-DOWN -->
+    <div id="topHud">
+      <div class="retro-box">
+        <div class="zone-name" id="hudRegionName">BOURG-PISTON</div>
+        <div class="zone-sub" id="hudRegionDesc">Plaines Mécaniques • Zone Auto/Aéro</div>
+      </div>
 
-  <!-- PANNEAU DE ZONE (HAUT GAUCHE) -->
-  <div class="hud-zone">
-    <div class="emblem"></div>
-    <div>
-      <div class="zone-title" id="zoneTitle">Route 1</div>
-      <div class="zone-sub" id="zoneSub">Cap vers Bourg-Piston</div>
-    </div>
-  </div>
-
-  <!-- RESSOURCES & BOUTONS RAPIDES -->
-  <div class="res-strip">
-    <div class="res-badge">💰 <span id="resMoney">400</span></div>
-    <div class="res-badge gem" id="btnOpenGemShop">💎 <span id="resGems">20</span></div>
-    <div class="res-badge">🔴 <span id="resBalls">5</span></div>
-    <div class="res-badge">🏅 <span id="resBadges">0</span>/12</div>
-    <div class="res-badge" id="btnSound">🔊</div>
-    <div class="res-badge" id="btnFullscreen">⛶</div>
-  </div>
-
-  <!-- ÉQUIPE DE 3 VÉHICULES / AVIONS (GAUCHE) -->
-  <div class="party-col" id="partyCol"></div>
-
-  <!-- HORLOGE & MINIMAP CIRCULAIRE (HAUT DROITE) -->
-  <div class="top-right">
-    <div class="clock-box">
-      <div><span id="hudWeather">☀️</span> <span id="hudClock">10:24</span></div>
-      <div style="color:#fde047">Jour <span id="hudDay">1</span></div>
-    </div>
-    <div class="minimap-wrap" id="btnMinimap" title="Carte du Monde">
-      <canvas id="minimapCanvas" width="86" height="86"></canvas>
-    </div>
-  </div>
-
-  <!-- ACTIONS MONDE OUVERT (SORTIR DU VÉHICULE / MAISON / CUSTOM) -->
-  <div class="mode-dock">
-    <button class="dock-btn" id="btnToggleWalk">🚶 Sortir</button>
-    <button class="dock-btn" id="btnGoHome">🏠 Ma Villa</button>
-    <button class="dock-btn" id="btnQuickCustom">🎨 Custom</button>
-    <button class="dock-btn" id="btnQuickQuests">📦 Quêtes</button>
-  </div>
-
-  <!-- BOÎTE DE DIALOGUE POKÉMON + TOUCHES A / X / B / Y -->
-  <div class="dialog-box">
-    <div class="dialog-panel" id="dialogPanel">
-      <div class="dialog-speaker" id="dialogSpeaker">GPS Aventure</div>
-      <div class="dialog-text" id="dialogText">Une nouvelle Route s'offre à vous... !</div>
-      <div class="dialog-arrow">▼</div>
-    </div>
-    <div class="pad-col">
-      <button class="pad-btn" id="btnTalk"><span class="key-cap a">A</span>Parler</button>
-      <button class="pad-btn" id="btnAccel"><span class="key-cap x">X</span>Avancer</button>
-      <button class="pad-btn" id="btnBrake"><span class="key-cap b">B</span>Reculer</button>
-      <button class="pad-btn" id="btnMenu"><span class="key-cap y">Y</span>PokéNav</button>
-    </div>
-  </div>
-
-  <!-- ÉCRAN DE COMBAT POKÉMON -->
-  <div id="battleOverlay">
-    <div style="display:flex;justify-content:flex-end">
-      <div class="b-card">
-        <div style="display:flex;justify-content:space-between;font-weight:900;font-size:.86rem">
-          <span id="bEnemyName">Rival</span>
-          <span id="bEnemyLvl" style="font-family:var(--m)">N.5</span>
-        </div>
-        <div style="font-size:.7rem;color:var(--mu)" id="bEnemySpec">Type Puissance</div>
-        <div class="b-hp"><i id="bEnemyHpBar" style="width:100%"></i></div>
+      <div class="retro-box stats-bar">
+        <span>💰<span id="hudMoney">500</span></span>
+        <span>🔴<span id="hudBalls">5</span></span>
+        <span>🏅<span id="hudBadges">0</span>/6</span>
+        <button class="mini-btn" id="btnRegions">🗺️ Régions</button>
+        <button class="mini-btn" id="btnGarage">🏎️ Hangar</button>
+        <button class="mini-btn" id="btnAudio">🔊</button>
       </div>
     </div>
 
-    <div class="b-stage">
-      <div style="position:relative;display:grid;place-items:center" id="bPlayerWrap">
-        <div id="bPlayerSprite" style="z-index:2"></div>
-        <div class="b-platform"></div>
-      </div>
-      <div style="position:relative;display:grid;place-items:center" id="bEnemyWrap">
-        <div id="bEnemySprite" style="z-index:2"></div>
-        <div class="b-platform"></div>
-      </div>
-    </div>
-
-    <div>
-      <div style="display:flex;justify-content:flex-start;margin-bottom:8px">
-        <div class="b-card">
-          <div style="display:flex;justify-content:space-between;font-weight:900;font-size:.86rem">
-            <span id="bPlayerName">Bolide</span>
-            <span id="bPlayerLvl" style="font-family:var(--m)">N.5</span>
-          </div>
-          <div style="font-size:.7rem;color:var(--mu)" id="bPlayerHpTxt">100 / 100 PV</div>
-          <div class="b-hp"><i id="bPlayerHpBar" style="width:100%"></i></div>
-        </div>
-      </div>
-
-      <div class="dialog-panel" style="min-height:56px;cursor:default">
-        <div class="dialog-text" id="bLog" style="font-size:.84rem">Un adversaire vous barre la route !</div>
-      </div>
-      <div class="b-moves" id="bMoves"></div>
-      <div class="b-actions-bar">
-        <button class="b-sub-btn" id="btnThrowBall">🔴 Méca-Sphère (<span id="bBallCount">5</span>)</button>
-        <button class="b-sub-btn" style="background:#fee2e2" id="btnFlee">🏃 Fuir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE POKÉNAV (8 ONGLETS COMPLETS) -->
-  <div class="modal" id="menuModal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2 style="font-size:1.06rem">📱 PokéNav Monde Ouvert</h2>
-        <button class="btn-act" style="background:#475569" id="btnCloseMenu">Fermer</button>
-      </div>
-      <div class="m-tabs">
-        <button class="m-tab on" data-mtab="map">🗺️ 12 Villes</button>
-        <button class="m-tab" data-mtab="custom">🎨 Custom</button>
-        <button class="m-tab" data-mtab="home">🏠 Villa</button>
-        <button class="m-tab" data-mtab="quests">📦 Quêtes</button>
-        <button class="m-tab" data-mtab="shop">🏪 Garage</button>
-        <button class="m-tab" data-mtab="gems">💎 Soutien</button>
-        <button class="m-tab" data-mtab="refer">🎁 Parrain</button>
-        <button class="m-tab" data-mtab="social">💾 Compte</button>
-      </div>
-      <div id="menuContent"></div>
-    </div>
-  </div>
-
-  <!-- MODALE STARTER -->
-  <div class="modal on" id="starterModal">
-    <div class="modal-box">
-      <div style="font-size:.74rem;font-weight:900;color:#d97706">LABORATOIRE DU PROF. KÁRMÁN</div>
-      <h2 style="font-size:1.18rem;margin:4px 0 8px">Bienvenue dans le Monde Ouvert !</h2>
-      <p style="font-size:.83rem;color:#334155;line-height:1.4">
-        « Explore 12 régions, descends de ton véhicule pour marcher, agrandis ta Villa, livre des colis entre les villes, personnalise tes bolides et décroche les 12 Badges ! »
-      </p>
-      <input id="pilotInput" placeholder="Ton nom de dresseur / pilote" maxlength="15">
-      <div class="item-card" style="cursor:pointer;border-color:#dc2626" id="pickCar">
-        <div>
-          <strong style="color:#dc2626">🚗 Carrière Automobile — Tacot Rouillé (N.3)</strong>
-          <div style="font-size:.74rem;color:#475569">12 régions : Bourg-Piston, Spa, Nürburgring, Monaco, Stelvio, Tokyo...</div>
-        </div>
-        <span style="font-size:1.4rem">▶</span>
-      </div>
-      <div class="item-card" style="cursor:pointer;border-color:#0284c7" id="pickPlane">
-        <div>
-          <strong style="color:#0284c7">🛩️ Carrière Aéronautique — Coucou à Hélice (N.3)</strong>
-          <div style="font-size:.74rem;color:#475569">12 secteurs : Base Edwards, Zone 51, Stratosphère, Pôle Nord, Orbita...</div>
-        </div>
-        <span style="font-size:1.4rem">▶</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-
-/* ============================================================================
-1. 12 ZONES / RÉGIONS POUR AUTO & AÉRO + PNJ INTERACTIFS (TOUCHE A)
-   ============================================================================ */
-const ZONES_DATA = {
-  auto: [
-    {id:0, name:'Route 1 — Prairies', city:'Bourg-Piston', ground:'#4ade80', road:'#64748b', gym:'Champion Léo (Badge Piston)', gymLvl:6,
-     npcs:[
-       {at:280, name:'Mécanicien Sam', role:'Mécano', msg:'« Salut ! Approche-toi des habitants et appuie sur A (Parler). Tiens, 120 💰 et 2 Méca-Sphères ! »', reward:120, balls:2},
-       {at:720, name:'Rivale Clara', role:'Dresseuse', msg:'« Tu vas à Bourg-Piston ? Montre-moi ce que ton vieux tacot sait faire ! »', battle:{name:'Rivale Clara', lvl:5, type:'A', hp:90, atk:17, color:'#2563eb'}}
-     ]},
-    {id:1, name:'Route 2 — Ardennes', city:'Spa-Francorchamps', ground:'#22c55e', road:'#475569', gym:'Championne Elena (Badge Raidillon)', gymLvl:11,
-     npcs:[
-       {at:350, name:'Postier Julien', role:'Coursier', msg:'« J’ai un colis urgent pour Spa-Francorchamps ! Regarde l’onglet Quêtes (📦) pour gagner une belle prime. »', reward:160},
-       {at:820, name:'Pilote Vance', role:'Rival', msg:'« L’Eau Rouge ne pardonne aucune erreur ! En garde ! »', battle:{name:'Pilote Vance', lvl:10, type:'P', hp:130, atk:24, color:'#eab308'}}
-     ]},
-    {id:2, name:'Route 3 — Forêt Eifel', city:'Nürburg-Cité', ground:'#16a34a', road:'#334155', gym:'Champion Kaito (Badge Enfer Vert)', gymLvl:16,
-     npcs:[
-       {at:420, name:'Architecte Hugo', role:'Bâtisseur', msg:'« Tu peux agrandir ta Villa (🏠) avec les crédits gagnés en livraison ! »', reward:210},
-       {at:880, name:'As Sora', role:'Rival', msg:'« Mes pneus semi-slicks sont à température idéale ! »', battle:{name:'As Sora', lvl:15, type:'T', hp:175, atk:32, color:'#1e293b'}}
-     ]},
-    {id:3, name:'Route 4 — Côte d’Azur', city:'Port-Monaco', ground:'#34d399', road:'#475569', gym:'Duchesse Camille (Badge Corniche)', gymLvl:21,
-     npcs:[{at:500, name:'Collectionneur Enzo', role:'Mécène', msg:'« Quelle vue sur la mer ! Prends ces 280 💰 pour customiser ta carrosserie. »', reward:280}]},
-    {id:4, name:'Route 5 — Col du Stelvio', city:'Alpe-Apex', ground:'#86efac', road:'#334155', gym:'Montagnard Marco (Badge 48 Épingles)', gymLvl:26,
-     npcs:[{at:620, name:'Pilote Alpine', role:'Rivale', msg:'« Mes freins carbone-céramique chauffent à blanc ! »', battle:{name:'Pilote Alpine', lvl:25, type:'T', hp:230, atk:44, color:'#0284c7'}}]},
-    {id:5, name:'Route 6 — Désert Mojave', city:'Oasis-Torque', ground:'#fde047', road:'#78350f', gym:'Shérif Wyatt (Badge Canyon)', gymLvl:31,
-     npcs:[{at:460, name:'Nomade Rex', role:'Voyageur', msg:'« Ici les lignes droites s’étendent à perte de vue ! »', reward:360}]},
-    {id:6, name:'Route 7 — Baie de Tokyo', city:'Néo-Shibuya', ground:'#4ade80', road:'#1e293b', gym:'Maître Drift Kenji (Badge Touge)', gymLvl:36,
-     npcs:[{at:750, name:'Reine du Drift', role:'Rivale', msg:'« Nos néons illuminent la nuit de Tokyo ! »', battle:{name:'Reine du Drift', lvl:35, type:'A', hp:290, atk:56, color:'#ec4899'}}]},
-    {id:7, name:'Route 8 — Temple Monza', city:'Monza-Parabolica', ground:'#22c55e', road:'#334155', gym:'Ingénieur Luca (Badge Vitesse)', gymLvl:41,
-     npcs:[{at:520, name:'Tifoso Matteo', role:'Passionné', msg:'« À Monza, seule la vitesse de pointe compte ! »', reward:450}]},
-    {id:8, name:'Route 9 — Archipel Solaire', city:'Atoll-Hybride', ground:'#bef264', road:'#475569', gym:'Capitaine Solène (Badge Énergie)', gymLvl:46,
-     npcs:[{at:680, name:'Éco-Pilote', role:'Rival', msg:'« Mon système hybride MGU-K récupère chaque watt ! »', battle:{name:'Éco-Pilote', lvl:45, type:'P', hp:350, atk:68, color:'#10b981'}}]},
-    {id:9, name:'Route 10 — Vallée Volcan', city:'Caldera-GT', ground:'#fdba74', road:'#292524', gym:'Forgeron Vulcan (Badge Titane)', gymLvl:52,
-     npcs:[{at:550, name:'Chasseur de Primes', role:'Aventurier', msg:'« Les bolides les plus rares rôdent près du volcan. »', reward:600, balls:2}]},
-    {id:10, name:'Route 11 — Glacier Nord', city:'Fjord-Turbo', ground:'#e0f2fe', road:'#334155', gym:'Commandante Freya (Badge Glace)', gymLvl:58,
-     npcs:[{at:780, name:'As Nordique', role:'Rival', msg:'« Transmission intégrale verrouillée ! »', battle:{name:'As Nordique', lvl:57, type:'T', hp:420, atk:82, color:'#38bdf8'}}]},
-    {id:11, name:'Route 12 — Route Victoire', city:'Palais de la Ligue Mondiale', ground:'#15803d', road:'#0f172a', gym:'Maître Prof. Kármán (Trophée Suprême)', gymLvl:65,
-     npcs:[{at:600, name:'Héraut de la Ligue', role:'Gardien', msg:'« Tu as traversé 12 régions ! Le Professeur Kármán t’attend dans le grand dôme ! »', reward:1000}]}
-  ],
-  aero: [
-    {id:0, name:'Couloir 1 — Désert', city:'Base Edwards', ground:'#fde047', road:'#d97706', gym:'Cmdt. Chuck (Badge Mach 1)', gymLvl:6,
-     npcs:[
-       {at:280, name:'Contrôleur Tour', role:'Tour', msg:'« Approche-toi et appuie sur A (Parler). Voici 120 💰 et 2 Aéro-Sphères ! »', reward:120, balls:2},
-       {at:720, name:'Cadet Tom', role:'Pilote', msg:'« Mon biréacteur va te distancer ! »', battle:{name:'Cadet Tom', lvl:5, type:'A', hp:90, atk:17, color:'#0284c7'}}
-     ]},
-    {id:1, name:'Couloir 2 — Nevada', city:'Zone 51 (Groom Lake)', ground:'#f59e0b', road:'#b45309', gym:'Directrice Nova (Badge Furtif)', gymLvl:11,
-     npcs:[
-       {at:360, name:'Radariste Aria', role:'Ingénieure', msg:'« Des prototypes furtifs survolent la Zone 51 ! »', reward:160},
-       {at:820, name:'Pilote Fantôme', role:'Rival', msg:'« Identification par duel aérien ! »', battle:{name:'Pilote Fantôme', lvl:10, type:'T', hp:130, atk:24, color:'#334155'}}
-     ]},
-    {id:2, name:'Couloir 3 — Grand Canyon', city:'Red-Rock Airbase', ground:'#fb923c', road:'#9a3412', gym:'As Maverick (Badge Canyon)', gymLvl:16,
-     npcs:[{at:500, name:'Mécanicien Boomer', role:'Mécano', msg:'« Voler bas dans le canyon exige une portance parfaite ! »', reward:220}]},
-    {id:3, name:'Couloir 4 — Pacifique', city:'Porte-Avions Midway', ground:'#38bdf8', road:'#1e3a8a', gym:'Amiral Stern (Badge Appontage)', gymLvl:21,
-     npcs:[{at:700, name:'Pilote Aéronaval', role:'Rival', msg:'« Catapultage terminé ! »', battle:{name:'Pilote Aéronaval', lvl:20, type:'P', hp:180, atk:34, color:'#1d4ed8'}}]},
-    {id:4, name:'Couloir 5 — Alpes', city:'Aérodrome Courchevel', ground:'#e0f2fe', road:'#475569', gym:'Capitaine Soren (Badge Altitude)', gymLvl:26,
-     npcs:[{at:480, name:'Guide Alpin', role:'Habitante', msg:'« L’air raréfié demande un compresseur haute altitude. »', reward:300}]},
-    {id:5, name:'Couloir 6 — Sahara', city:'Base Tamanrasset', ground:'#fcd34d', road:'#92400e', gym:'Commandant Tariq (Badge Sirocco)', gymLvl:31,
-     npcs:[{at:740, name:'Faucon des Sables', role:'Rival', msg:'« Gare aux tempêtes de sable ! »', battle:{name:'Faucon des Sables', lvl:30, type:'A', hp:240, atk:46, color:'#d97706'}}]},
-    {id:6, name:'Couloir 7 — Baie Tokyo', city:'Base Yokota', ground:'#4ade80', road:'#1e293b', gym:'Commandante Rei (Badge Supersonique)', gymLvl:36,
-     npcs:[{at:520, name:'Ingénieure Sakura', role:'R&D', msg:'« Nos tuyères vectorielles 3D permettent des virages impossibles ! »', reward:380}]},
-    {id:7, name:'Couloir 8 — Bermudes', city:'Station Atlantique', ground:'#0ea5e9', road:'#1e40af', gym:'Navigateur Atlas (Badge Radar)', gymLvl:41,
-     npcs:[{at:680, name:'Spectre Marin', role:'Rival', msg:'« Mon radar AESA t’a verrouillé à 100 km ! »', battle:{name:'Spectre Marin', lvl:40, type:'T', hp:300, atk:58, color:'#4338ca'}}]},
-    {id:8, name:'Couloir 9 — Stratosphère', city:'Astro-Port Cap', ground:'#312e81', road:'#1e1b4b', gym:'Colonel Orion (Badge Mach 2)', gymLvl:46,
-     npcs:[{at:540, name:'Astrophysicien', role:'Savant', msg:'« À 20 000 m d’altitude, le ciel devient noir en plein jour ! »', reward:480}]},
-    {id:9, name:'Couloir 10 — Pôle Nord', city:'Base Thulé', ground:'#f1f5f9', road:'#334155', gym:'Générale Astrid (Badge Aurore)', gymLvl:52,
-     npcs:[{at:750, name:'Chasseur Polaire', role:'Rival', msg:'« Sous les aurores boréales, nos réacteurs rugissent ! »', battle:{name:'Chasseur Polaire', lvl:51, type:'P', hp:360, atk:70, color:'#06b6d4'}}]},
-    {id:10, name:'Couloir 11 — Mésosphère', city:'Station Orbital-X', ground:'#1e1b4b', road:'#0f172a', gym:'Commandant Vega (Badge Mach 3)', gymLvl:58,
-     npcs:[{at:600, name:'Pilote d’Essai', role:'As', msg:'« Seuls les revêtements en titane résistent ici. »', reward:650, balls:2}]},
-    {id:11, name:'Couloir 12 — Cieux d’Or', city:'Citadelle de la Ligue Céleste', ground:'#4338ca', road:'#0f172a', gym:'Maître Prof. Kármán (Ailes Suprêmes)', gymLvl:65,
-     npcs:[{at:600, name:'Gardien Céleste', role:'Héraut', msg:'« Le Professeur Kármán t’attend au sommet de la Citadelle ! »', reward:1000}]}
-  ]
-};
-
-/* ============================================================================
-2. VÉHICULES, AVIONS, COSMÉTIQUES EXCLUSIFS (DON) & MAISON ÉVOLUTIVE
-   ============================================================================ */
-const CATALOG = {
-  auto: [
-    {id:'c0', name:'Tacot Rouillé 1984', lvl:3, xp:0, hp:85, maxHp:85, atk:16, color:'#8d6e63', type:'P', price:0, moves:[['Accélération','P',22],['Coup de Volant','T',24],['Plein Gaz','P',28],['Rupteur','N',30]]},
-    {id:'c1', name:'Coupé GT Sport', lvl:8, xp:0, hp:120, maxHp:120, atk:24, color:'#dc2626', type:'T', price:340, moves:[['Dérapage Contrôlé','T',32],['Freinage Tardif','A',36],['Overboost','P',42],['Apex Parfait','T',46]]},
-    {id:'c2', name:'Roadster Turbo', lvl:16, xp:0, hp:170, maxHp:170, atk:36, color:'#2563eb', type:'A', price:820, moves:[['Aspiration Venturi','A',44],['Twin-Scroll','P',48],['Trajectoire Idéale','T',54],['Appui 2.5G','A',58]]},
-    {id:'c3', name:'Bolide V10 Track', lvl:26, xp:0, hp:230, maxHp:230, atk:50, color:'#eab308', type:'P', price:1650, moves:[['Hurlement V10','P',60],['Freins Carbone','T',64],['Launch Control','P',70],['Surcharge KERS','A',74]]},
-    {id:'c4', name:'Hypercar Apex Carbon', lvl:38, xp:0, hp:310, maxHp:310, atk:68, color:'#0f172a', type:'A', price:3400, moves:[['Ouverture DRS','A',78],['Couple Électrique','P',84],['Appui 3.5G','A',90],['Vitesse Ultime','T',96]]}
-  ],
-  aero: [
-    {id:'f0', name:'Coucou à Hélice 1946', lvl:3, xp:0, hp:85, maxHp:85, atk:16, color:'#78716c', type:'T', price:0, moves:[['Plein Gaz','P',22],['Virage Serré','T',24],['Piqué','A',28],['Chandelle','N',30]]},
-    {id:'f1', name:'Chasseur XF-Blue', lvl:8, xp:0, hp:120, maxHp:120, atk:24, color:'#0284c7', type:'A', price:340, moves:[['Portance Laminée','A',32],['Tonneau Barriqué','T',36],['Poussée Jet','P',42],['Verrouillage','T',46]]},
-    {id:'f2', name:'Intercepteur Rouge', lvl:16, xp:0, hp:170, maxHp:170, atk:36, color:'#dc2626', type:'P', price:820, moves:[['Postcombustion','P',44],['Virage 7G','A',48],['Radar AESA','T',54],['Mur du Son','P',58]]},
-    {id:'f3', name:'Delta Mirage Or', lvl:26, xp:0, hp:230, maxHp:230, atk:50, color:'#eab308', type:'T', price:1650, moves:[['Supercroisière','A',60],['Brouillage AESA','T',64],['Piqué Mach 2','P',70],['Frappe Éclair','T',74]]},
-    {id:'f4', name:'Furtif Zone-51', lvl:38, xp:0, hp:310, maxHp:310, atk:68, color:'#1e293b', type:'A', price:3400, moves:[['Mode Furtif','T',78],['Tuyères 3D','A',84],['Manœuvre Cobra','A',90],['Mach 2.2 Ultime','P',96]]}
-  ]
-};
-
-const HOUSE_LEVELS = [
-  {lvl:1, name:'Cabane de Départ & Abri', cost:0, desc:'Un petit toit en bois avec une place de parking en gravier.'},
-  {lvl:2, name:'Maison de Campagne & Garage', cost:450, desc:'Murs en pierre, toit en tuiles rouges et établi d’outils.'},
-  {lvl:3, name:'Villa Moderne & Double Box', cost:1100, desc:'Baies vitrées, jardin fleuri et pont élévateur.'},
-  {lvl:4, name:'Manoir avec Piscine & Jardin Zen', cost:2400, desc:'Piscine turquoise, terrasse panoramique et hall d’exposition.'},
-  {lvl:5, name:'Palais Apex avec Circuit Privé', cost:4800, desc:'Piste d’essai privée derrière la propriété et fontaine dorée.'},
-  {lvl:6, name:'Domaine Légendaire & Héliport', cost:8500, desc:'La résidence ultime des Maîtres de la Ligue !'}
-];
-
-const COSMETIC_SHOP = [
-  {id:'cos_gold', name:'Édition Spéciale Or Pur (Cosmétique)', gems:30, type:'vehicle', color:'#fbbf24', stripe:'#ffffff', flame:'#f59e0b', desc:'Apparence dorée exclusive avec flammes solaires (mêmes stats que les bolides standards).'},
-  {id:'cos_holo', name:'Prototype Holographique Cyan (Cosmétique)', gems:45, type:'vehicle', color:'#06b6d4', stripe:'#f472b6', flame:'#a855f7', desc:'Peinture caméléon néon avec traînées plasma.'},
-  {id:'cos_fountain', name:'Fontaine Royale & Palmiers (Villa)', gems:20, type:'house', desc:'Ajoute une fontaine lumineuse et des palmiers devant ta Villa !'},
-  {id:'cos_neon', name:'Pack Néons & Flammes Arc-en-Ciel', gems:15, type:'tuning', desc:'Débloque les néons sous châssis et les flammes violettes dans l’atelier Custom.'}
-];
-
-const SIDE_QUESTS = [
-  {id:'q_pkg1', title:'📦 Livraison Express : Pièces Turbo', desc:'Livre ce colis de Bourg-Piston jusqu’à Spa-Francorchamps (Zone 2).', targetZone:1, rewardMoney:380, rewardXp:35},
-  {id:'q_pkg2', title:'📦 Colis Fragile : Télémétrie Carbone', desc:'Transporte les capteurs jusqu’à Nürburg-Cité / Red-Rock (Zone 3).', targetZone:2, rewardMoney:550, rewardXp:50},
-  {id:'q_pkg3', title:'📦 Courrier Diplomatique de la Ligue', desc:'Achemine la mallette scellée jusqu’à la Zone 5 (Alpe-Apex / Courchevel).', targetZone:4, rewardMoney:900, rewardXp:80},
-  {id:'q_race1', title:'🏁 Défi Chrono : Gagner 3 Combats', desc:'Remporte 3 duels sur les routes pour prouver ta valeur.', needWins:3, rewardMoney:450, rewardXp:45}
-];
-
-const TYPE_NAME = {P:'Puissance', A:'Aéro', T:'Technique', N:'Neutre'};
-const CHART = {P:{A:1.5,T:.7}, A:{T:1.5,P:.7}, T:{P:1.5,A:.7}};
-
-/* ============================================================================
-3. SYNTHÉTISEUR AUDIO WEB (MUSIQUES + SONS DE MOTEUR, TURBO, DIALOGUE, COMBAT)
-   ============================================================================ */
-let audioCtx=null, soundOn=true;
-function beep(freq,dur=.09,type='triangle',vol=.06){
-  if(!soundOn) return;
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type=type; o.frequency.setValueAtTime(freq,audioCtx.currentTime);
-    g.gain.setValueAtTime(vol,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
-    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
-  }catch(e){}
-}
-function playJingle(kind){
-  if(kind==='talk') beep(640,.06,'sine',.05);
-  if(kind==='coin'){beep(880,.07,'sine',.07);setTimeout(()=>beep(1180,.12,'sine',.07),75);}
-  if(kind==='hit'){beep(140,.14,'sawtooth',.09);}
-  if(kind==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.14,'triangle',.07),i*90));}
-}
-
-/* ============================================================================
-4. ÉTAT DU MONDE OUVERT & SAUVEGARDE
-   ============================================================================ */
-let S = {
-  pilot:'', branch:'auto', zone:0, pos:120, onFoot:false,
-  money:420, gems:20, balls:5, badges:[], wins:0,
-  party:[], activeIdx:0,
-  houseLvl:1, unlockedCosmetics:[],
-  activeQuest:null, completedQuests:[],
-  talkedNpcs:[],
-  myCode:'APEX-'+Math.random().toString(36).slice(2,6).toUpperCase(),
-  usedRef:false,
-  clockMin:624, day:1, weather:'☀️'
-};
-
-function save(){ try{ localStorage.setItem('pr_openworld_v3', JSON.stringify(S)); }catch(e){} }
-function load(){
-  try{
-    const raw = localStorage.getItem('pr_openworld_v3');
-    if(raw){ S = Object.assign(S, JSON.parse(raw)); }
-  }catch(e){}
-}
-function cloneUnit(u){
-  const c = JSON.parse(JSON.stringify(u));
-  c.custom = c.custom || {paint:c.color, stripe:'#ffffff', spoiler:true, rims:'#e2e8f0', flame:'#38bdf8'};
-  return c;
-}
-
-/* ============================================================================
-5. DIALOGUES POKÉMON & INTERACTION PNJ (TOUCHE A)
-   ============================================================================ */
-function say(speaker, text){
-  $('dialogSpeaker').textContent = speaker;
-  $('dialogText').textContent = text;
-}
-
-function getNearbyNpc(){
-  const z = ZONES_DATA[S.branch][S.zone];
-  if(!z || !z.npcs) return null;
-  return z.npcs.find(n => Math.abs(S.pos - n.at) < 68) || null;
-}
-
-function interactA(){
-  if(battle) return;
-  const npc = getNearbyNpc();
-  if(npc){
-    playJingle('talk');
-    say(npc.name + ' (' + npc.role + ')', npc.msg);
-    const key = S.branch + '_' + S.zone + '_' + npc.name;
-    if(npc.reward && !S.talkedNpcs.includes(key)){
-      S.talkedNpcs.push(key);
-      S.money += npc.reward;
-      if(npc.balls) S.balls += npc.balls;
-      playJingle('coin');
-      updateHUD(); save();
-    }
-    if(npc.battle){
-      setTimeout(()=> startBattle(npc.battle, false), 900);
-    }
-    return;
-  }
-  if(S.pos >= 920){
-    const z = ZONES_DATA[S.branch][S.zone];
-    if(!S.badges.includes(S.zone)){
-      say('Arène de ' + z.city, 'Défi officiel contre ' + z.gym + ' ! Prépare-toi !');
-      setTimeout(()=> startBattle({
-        name: z.gym, lvl: z.gymLvl, type: ['P','A','T'][S.zone%3],
-        hp: 95 + z.gymLvl*6, atk: 16 + Math.round(z.gymLvl*1.3), color:'#f59e0b'
-      }, true), 800);
-    } else if(S.zone < 11){
-      S.zone++; S.pos = 90;
-      checkQuestArrival();
-      playJingle('win');
-      say('Frontière franchie', 'Bienvenue sur ' + ZONES_DATA[S.branch][S.zone].name + ' !');
-      updateHUD(); save();
-    } else {
-      say('Ligue Mondiale', 'Félicitations Maître ' + S.pilot + ' ! Tu règnes sur les 12 régions !');
-    }
-    return;
-  }
-  if(S.zone === 0 && S.pos < 180){
-    openMenu('home');
-    return;
-  }
-  say('GPS Aventure', 'Approche-toi d’un habitant (bulle !), de ta Villa au départ, ou du portail de la Ville au bout de la route.');
-}
-
-function checkQuestArrival(){
-  if(!S.activeQuest) return;
-  const q = SIDE_QUESTS.find(x => x.id === S.activeQuest);
-  if(q && q.targetZone !== undefined && S.zone === q.targetZone){
-    S.money += q.rewardMoney;
-    gainXp(q.rewardXp);
-    S.completedQuests.push(q.id);
-    S.activeQuest = null;
-    playJingle('win');
-    say('📦 Livraison Réussie !', 'Colis remis ! Tu gagnes +' + q.rewardMoney + ' 💰 et +' + q.rewardXp + ' XP !');
-  }
-}
-
-/* ============================================================================
-6. RENDU CANVAS MONDE OUVERT (PAYSAGE, VILLA, PNJ, VÉHICULES CUSTOM, PIÉTON)
-   ============================================================================ */
-const canvas = $('worldCanvas'), ctx = canvas.getContext('2d');
-const miniCanvas = $('minimapCanvas'), mCtx = miniCanvas.getContext('2d');
-let keys = {up:false, down:false, left:false, right:false};
-let walkStep = 0, encounterCooldown = 180;
-
-function resizeCanvas(){
-  const r = $('gameWrap').getBoundingClientRect();
-  canvas.width = r.width; canvas.height = r.height;
-}
-window.addEventListener('resize', resizeCanvas);
-
-function drawVehicle(c, x, y, scale, branch, custom, isEnemy){
-  c.save();
-  c.translate(x, y);
-  if(isEnemy) c.scale(-scale, scale); else c.scale(scale, scale);
-
-  const paint = custom?.paint || '#dc2626';
-  const stripe = custom?.stripe || '#ffffff';
-  const flame = custom?.flame || '#38bdf8';
-
-  if(branch === 'auto'){
-    // Ombre au sol
-    c.fillStyle = 'rgba(15,23,42,0.28)';
-    c.beginPath(); c.ellipse(0, 18, 42, 9, 0, 0, Math.PI*2); c.fill();
-
-    // Néon sous châssis si débloqué
-    if(S.unlockedCosmetics.includes('cos_neon')){
-      c.fillStyle = 'rgba(168,85,247,0.45)';
-      c.fillRect(-34, 12, 68, 5);
-    }
-
-    // Flamme d'échappement quand on avance
-    if((keys.up || keys.right) && !isEnemy && !S.onFoot){
-      c.fillStyle = flame;
-      c.beginPath(); c.moveTo(-40, 6); c.lineTo(-56 - Math.random()*12, 9); c.lineTo(-40, 12); c.fill();
-    }
-
-    // Aileron arrière custom
-    if(custom?.spoiler !== false){
-      c.fillStyle = '#0f172a';
-      c.fillRect(-38, -8, 5, 12);
-      c.fillRect(-43, -10, 14, 4);
-    }
-
-    // Carrosserie principale
-    c.fillStyle = paint;
-    c.strokeStyle = '#0f172a'; c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(-38, 12); c.lineTo(-36, -2); c.lineTo(-16, -15);
-    c.lineTo(14, -15); c.lineTo(36, -1); c.lineTo(40, 12); c.closePath();
-    c.fill(); c.stroke();
-
-    // Bande racing
-    c.fillStyle = stripe;
-    c.fillRect(-14, -14, 24, 4);
-    c.fillRect(16, -3, 18, 4);
-
-    // Vitres
-    c.fillStyle = '#bae6fd';
-    c.beginPath(); c.moveTo(-13, -12); c.lineTo(10, -12); c.lineTo(22, -2); c.lineTo(-18, -2); c.closePath();
-    c.fill(); c.stroke();
-
-    // Phare avant
-    c.fillStyle = '#fef08a';
-    c.fillRect(34, 1, 5, 5);
-
-    // Roues & Jantes custom
-    [-22, 22].forEach(wx => {
-      c.fillStyle = '#0f172a';
-      c.beginPath(); c.arc(wx, 13, 10, 0, Math.PI*2); c.fill();
-      c.fillStyle = custom?.rims || '#e2e8f0';
-      c.beginPath(); c.arc(wx, 13, 5, 0, Math.PI*2); c.fill();
-    });
-  } else {
-    // AVION / CHASSEUR AÉRO
-    c.fillStyle = 'rgba(15,23,42,0.22)';
-    c.beginPath(); c.ellipse(0, 26, 38, 7, 0, 0, Math.PI*2); c.fill();
-
-    // Postcombustion
-    if((keys.up || keys.right) && !isEnemy && !S.onFoot){
-      c.fillStyle = flame;
-      c.beginPath(); c.moveTo(-42, 0); c.lineTo(-64 - Math.random()*16, 0); c.lineTo(-42, 6); c.fill();
-    }
-
-    // Dérive arrière
-    c.fillStyle = stripe; c.strokeStyle = '#0f172a'; c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(-36, 0); c.lineTo(-42, -20); c.lineTo(-24, -20); c.lineTo(-16, 0); c.closePath();
-    c.fill(); c.stroke();
-
-    // Fuselage
-    c.fillStyle = paint;
-    c.beginPath();
-    c.moveTo(-40, 4); c.lineTo(-34, -6); c.lineTo(22, -6);
-    c.lineTo(44, 2); c.lineTo(20, 8); c.lineTo(-36, 8); c.closePath();
-    c.fill(); c.stroke();
-
-    // Verrière cockpit
-    c.fillStyle = '#38bdf8';
-    c.beginPath(); c.ellipse(8, -6, 13, 6, 0, Math.PI, 0); c.fill(); c.stroke();
-
-    // Aile Delta
-    c.fillStyle = stripe;
-    c.beginPath(); c.moveTo(-14, 3); c.lineTo(-24, 18); c.lineTo(10, 5); c.closePath();
-    c.fill(); c.stroke();
-  }
-  c.restore();
-}
-
-function drawPerson(c, x, y, color, label, hasQuest){
-  c.save(); c.translate(x, y);
-  // Ombre
-  c.fillStyle = 'rgba(15,23,42,0.25)';
-  c.beginPath(); c.ellipse(0, 14, 11, 4, 0, 0, Math.PI*2); c.fill();
-  // Jambes animées
-  const swing = Math.sin(walkStep)*4;
-  c.strokeStyle = '#1e293b'; c.lineWidth = 3.5;
-  c.beginPath(); c.moveTo(-4, 4); c.lineTo(-4 - swing, 13); c.moveTo(4, 4); c.lineTo(4 + swing, 13); c.stroke();
-  // Veste
-  c.fillStyle = color; c.strokeStyle = '#0f172a'; c.lineWidth = 2;
-  c.beginPath(); c.roundRect(-8, -9, 16, 14, 4); c.fill(); c.stroke();
-  // Tête + Casquette
-  c.fillStyle = '#fde68a';
-  c.beginPath(); c.arc(0, -16, 7, 0, Math.PI*2); c.fill(); c.stroke();
-  c.fillStyle = '#dc2626';
-  c.fillRect(-7, -22, 15, 4);
-  if(label){
-    c.fillStyle = 'rgba(15,23,42,0.82)';
-    c.fillRect(-38, -42, 76, 15);
-    c.fillStyle = '#fff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'center';
-    c.fillText(label, 0, -31);
-  }
-  if(hasQuest){
-    c.fillStyle = '#facc15'; c.strokeStyle = '#0f172a'; c.lineWidth = 1.5;
-    c.beginPath(); c.arc(0, -52, 8, 0, Math.PI*2); c.fill(); c.stroke();
-    c.fillStyle = '#0f172a'; c.font = '900 11px monospace'; c.textAlign = 'center';
-    c.fillText('!', 0, -48);
-  }
-  c.restore();
-}
-
-function drawHouse(c, x, y){
-  c.save(); c.translate(x, y);
-  const lvl = S.houseLvl;
-  const w = 70 + lvl*14, h = 46 + lvl*6;
-  // Façade
-  c.fillStyle = lvl>=5 ? '#fef3c7' : (lvl>=3 ? '#f8fafc' : '#d97706');
-  c.strokeStyle = '#0f172a'; c.lineWidth = 2.5;
-  c.fillRect(-w/2, -h, w, h); c.strokeRect(-w/2, -h, w, h);
-  // Toit
-  c.fillStyle = lvl>=5 ? '#f59e0b' : (lvl>=3 ? '#0284c7' : '#dc2626');
-  c.beginPath(); c.moveTo(-w/2 - 8, -h); c.lineTo(0, -h - 26); c.lineTo(w/2 + 8, -h); c.closePath();
-  c.fill(); c.stroke();
-  // Porte garage
-  c.fillStyle = '#334155';
-  c.fillRect(-16, -24, 32, 24);
-  // Piscine si Villa N.4+
-  if(lvl >= 4){
-    c.fillStyle = '#38bdf8'; c.strokeStyle = '#fff'; c.lineWidth = 2;
-    c.fillRect(w/2 + 10, -18, 44, 18); c.strokeRect(w/2 + 10, -18, 44, 18);
-  }
-  // Fontaine si cosmétique débloqué
-  if(S.unlockedCosmetics.includes('cos_fountain')){
-    c.fillStyle = '#bae6fd';
-    c.beginPath(); c.arc(-w/2 - 22, -8, 12, 0, Math.PI*2); c.fill();
-  }
-  c.fillStyle = '#0f172a'; c.font = '900 10px sans-serif'; c.textAlign = 'center';
-  c.fillText('🏠 VILLA N.' + lvl, 0, -h - 32);
-  c.restore();
-}
-
-function renderWorld(){
-  const W = canvas.width, H = canvas.height;
-  const z = ZONES_DATA[S.branch][S.zone] || ZONES_DATA[S.branch][0];
-  const isNight = S.clockMin >= 1200 || S.clockMin < 360;
-
-  // Ciel dynamique Jour / Nuit
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, H*0.58);
-  if(isNight){ skyGrad.addColorStop(0,'#020617'); skyGrad.addColorStop(1,'#1e293b'); }
-  else { skyGrad.addColorStop(0,'#0284c7'); skyGrad.addColorStop(1,'#bae6fd'); }
-  ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
-
-  // Nuages parallaxe
-  ctx.fillStyle = isNight ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.75)';
-  for(let i=0;i<5;i++){
-    const cx = ((i*240 - S.pos*0.4) % (W+200) + (W+200)) % (W+200) - 100;
-    ctx.beginPath(); ctx.arc(cx, 85 + (i%2)*28, 26, 0, Math.PI*2);
-    ctx.arc(cx+22, 85 + (i%2)*28, 20, 0, Math.PI*2); ctx.fill();
-  }
-
-  // Montagnes au loin
-  ctx.fillStyle = isNight ? '#0f172a' : '#64748b';
-  for(let i=0;i<6;i++){
-    const mx = ((i*260 - S.pos*0.8) % (W+300) + (W+300)) % (W+300) - 150;
-    ctx.beginPath(); ctx.moveTo(mx, H*0.56); ctx.lineTo(mx+110, H*0.36); ctx.lineTo(mx+220, H*0.56); ctx.fill();
-  }
-
-  // Sol / Région
-  ctx.fillStyle = z.ground;
-  ctx.fillRect(0, H*0.56, W, H*0.44);
-
-  // Route ou Piste Aérienne
-  const roadY = H*0.68;
-  ctx.fillStyle = z.road;
-  ctx.fillRect(0, roadY - 26, W, 56);
-  ctx.fillStyle = '#f8fafc';
-  for(let i=0;i<14;i++){
-    const lx = ((i*90 - S.pos*4) % (W+90) + (W+90)) % (W+90) - 45;
-    ctx.fillRect(lx, roadY, 44, 5);
-  }
-
-  // Arbres & Bornes kilométriques
-  for(let i=0;i<10;i++){
-    const tx = ((i*150 - S.pos*3.2) % (W+160) + (W+160)) % (W+160) - 80;
-    ctx.fillStyle = '#78350f'; ctx.fillRect(tx-4, H*0.56 - 18, 8, 20);
-    ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(tx, H*0.56 - 26, 18, 0, Math.PI*2); ctx.fill();
-  }
-
-  // Villa du Joueur au début de la Zone 1
-  if(S.zone === 0){
-    const houseX = W*0.35 + (80 - S.pos)*3.2;
-    if(houseX > -180 && houseX < W+180) drawHouse(ctx, houseX, H*0.56);
-  }
-
-  // Portail de la Ville / Arène au bout de la route (pos = 950)
-  const gateX = W*0.35 + (950 - S.pos)*3.2;
-  if(gateX > -150 && gateX < W+150){
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(gateX-45, H*0.56 - 75, 14, 78); ctx.fillRect(gateX+31, H*0.56 - 75, 14, 78);
-    ctx.fillStyle = '#f59e0b'; ctx.fillRect(gateX-55, H*0.56 - 92, 110, 22);
-    ctx.fillStyle = '#0f172a'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🏁 ' + z.city.toUpperCase(), gateX, H*0.56 - 77);
-  }
-
-  // PNJ interactifs sur la route
-  if(z.npcs){
-    z.npcs.forEach(npc => {
-      const nx = W*0.35 + (npc.at - S.pos)*3.2;
-      if(nx > -80 && nx < W+80){
-        drawPerson(ctx, nx, roadY + 26, npc.battle ? '#dc2626' : '#0284c7', npc.name, true);
-      }
-    });
-  }
-
-  // Joueur (Véhicule/Avion OU Pilote à pied)
-  const activeUnit = S.party[S.activeIdx];
-  const playerX = W*0.35;
-  if(S.onFoot){
-    // Véhicule garé juste derrière le pilote
-    if(activeUnit) drawVehicle(ctx, playerX - 65, roadY, 0.95, S.branch, activeUnit.custom, false);
-    drawPerson(ctx, playerX, roadY + 12, '#16a34a', S.pilot, false);
-  } else if(activeUnit){
-    const bounceY = Math.sin(Date.now()/140)*1.5;
-    drawVehicle(ctx, playerX, roadY + bounceY, 1.15, S.branch, activeUnit.custom, false);
-  }
-
-  // Mise à jour bouton Parler (A) si proche d'un PNJ ou de la Ville
-  const near = getNearbyNpc() || S.pos >= 920 || (S.zone===0 && S.pos<180);
-  $('btnTalk').classList.toggle('talk-ready', !!near);
-
-  // Minimap circulaire
-  mCtx.fillStyle = z.ground; mCtx.fillRect(0,0,86,86);
-  mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 6;
-  mCtx.beginPath(); mCtx.moveTo(10, 43); mCtx.lineTo(76, 43); mCtx.stroke();
-  const dotX = 12 + (S.pos/1000)*62;
-  mCtx.fillStyle = '#ef4444'; mCtx.beginPath(); mCtx.arc(dotX, 43, 5, 0, Math.PI*2); mCtx.fill();
-  mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 1.5; mCtx.stroke();
-}
-
-/* ============================================================================
-7. BOUCLE DE DÉPLACEMENT & RENCONTRES SAUVAGES
-   ============================================================================ */
-function gameLoop(){
-  if(S.pilot && !battle && !$('menuModal').classList.contains('on')){
-    let moved = false;
-    const speed = S.onFoot ? 1.8 : 3.4;
-    if(keys.up || keys.right){ S.pos = Math.min(1000, S.pos + speed); moved = true; }
-    if(keys.down || keys.left){ S.pos = Math.max(0, S.pos - speed); moved = true; }
-
-    if(moved){
-      walkStep += 0.25;
-      encounterCooldown--;
-      if(encounterCooldown <= 0 && S.pos > 160 && S.pos < 900 && Math.random() < 0.014){
-        encounterCooldown = 260;
-        triggerWildEncounter();
-      }
-    }
-  }
-  renderWorld();
-  requestAnimationFrame(gameLoop);
-}
-
-function triggerWildEncounter(){
-  const pool = CATALOG[S.branch];
-  const base = pool[Math.min(pool.length-1, Math.floor(S.zone/2.5))];
-  const lvl = Math.max(2, S.zone*5 + 2 + Math.floor(Math.random()*3));
-  startBattle({
-    name: base.name + ' Sauvage', baseId: base.id, lvl,
-    type: base.type, hp: 65 + lvl*8, atk: 12 + Math.round(lvl*1.4), color: base.color, wild:true
-  }, false);
-}
-
-/* ============================================================================
-8. SYSTÈME DE COMBAT AU TOUR PAR TOUR & CAPTURE PAR MÉCA-SPHÈRE
-   ============================================================================ */
-let battle = null, battleBusy = false;
-
-function startBattle(enemyData, isGym){
-  const u = S.party[S.activeIdx];
-  if(!u || u.hp <= 0){
-    const alive = S.party.findIndex(x => x.hp > 0);
-    if(alive === -1){
-      S.party.forEach(x => x.hp = x.maxHp);
-      say('Centre Méca', 'Ton équipe a été réparée gratuitement !');
-      updateHUD(); return;
-    }
-    S.activeIdx = alive;
-  }
-  const active = S.party[S.activeIdx];
-  battle = {
-    enemy: Object.assign({maxHp: enemyData.hp}, enemyData),
-    isGym
-  };
-  battleBusy = false;
-  $('battleOverlay').classList.add('on');
-  $('bLog').textContent = (enemyData.wild ? 'Un ' : '') + enemyData.name + ' engage le duel !';
-  renderBattle();
-}
-
-function renderBattle(){
-  if(!battle) return;
-  const p = S.party[S.activeIdx], e = battle.enemy;
-  $('bEnemyName').textContent = e.name;
-  $('bEnemyLvl').textContent = 'N.' + e.lvl;
-  $('bEnemySpec').textContent = 'Type ' + TYPE_NAME[e.type];
-  $('bEnemyHpBar').style.width = Math.max(0, (e.hp/e.maxHp)*100) + '%';
-
-  $('bPlayerName').textContent = p.name;
-  $('bPlayerLvl').textContent = 'N.' + p.lvl;
-  $('bPlayerHpTxt').textContent = Math.max(0, p.hp) + ' / ' + p.maxHp + ' PV';
-  $('bPlayerHpBar').style.width = Math.max(0, (p.hp/p.maxHp)*100) + '%';
-  $('bBallCount').textContent = S.balls;
-  $('btnThrowBall').disabled = !e.wild || S.balls <= 0 || battleBusy;
-  $('btnFlee').disabled = battleBusy;
-
-  // Sprites SVG simples pour le combat
-  $('bPlayerSprite').innerHTML = `<div style="width:96px;height:44px;border-radius:14px;background:${p.custom?.paint||p.color};border:3px solid #0f172a;display:grid;place-items:center;font-size:1.6rem;box-shadow:0 6px 0 rgba(0,0,0,.25)">${S.branch==='auto'?'🏎️':'✈️'}</div>`;
-  $('bEnemySprite').innerHTML = `<div style="width:96px;height:44px;border-radius:14px;background:${e.color};border:3px solid #0f172a;display:grid;place-items:center;font-size:1.6rem;box-shadow:0 6px 0 rgba(0,0,0,.25)">${S.branch==='auto'?'🚘':'🛩️'}</div>`;
-
-  $('bMoves').innerHTML = p.moves.map((m, i) => `
-    <button class="b-move" ${battleBusy?'disabled':''} onclick="useMove(${i})">
-      ${esc(m[0])}
-      <span>${TYPE_NAME[m[1]]} • Puiss. ${m[2]}</span>
-    </button>
-  `).join('');
-}
-
-window.useMove = function(idx){
-  if(!battle || battleBusy) return;
-  battleBusy = true; renderBattle();
-  const p = S.party[S.activeIdx], e = battle.enemy;
-  const mv = p.moves[idx];
-  const mult = (CHART[mv[1]] && CHART[mv[1]][e.type]) || 1;
-  const dmg = Math.max(8, Math.round((p.atk * (mv[2]/25)) * mult));
-
-  e.hp -= dmg;
-  playJingle('hit');
-  $('bEnemyWrap').classList.add('shake');
-  setTimeout(()=> $('bEnemyWrap').classList.remove('shake'), 350);
-  $('bLog').textContent = p.name + ' utilise ' + mv[0] + ' (-' + dmg + ' PV)' + (mult>1?' ! Super efficace !':'.');
-  renderBattle();
-
-  if(e.hp <= 0){
-    setTimeout(()=> endBattle(true), 850);
-    return;
-  }
-
-  setTimeout(()=>{
-    const eDmg = Math.max(6, Math.round(e.atk * (0.85 + Math.random()*0.3)));
-    p.hp = Math.max(0, p.hp - eDmg);
-    playJingle('hit');
-    $('bPlayerWrap').classList.add('shake');
-    setTimeout(()=> $('bPlayerWrap').classList.remove('shake'), 350);
-    $('bLog').textContent = e.name + ' riposte (-' + eDmg + ' PV) !';
-    battleBusy = false;
-    renderBattle();
-
-    if(p.hp <= 0){
-      setTimeout(()=> endBattle(false), 850);
-    }
-  }, 850);
-};
-
-$('btnThrowBall').onclick = () => {
-  if(!battle || battleBusy || !battle.enemy.wild || S.balls <= 0) return;
-  S.balls--; battleBusy = true; renderBattle();
-  const e = battle.enemy;
-  const chance = Math.min(0.92, 0.38 + (1 - e.hp/e.maxHp)*0.55);
-  $('bLog').textContent = 'Lancer de Méca-Sphère en cours...';
-  setTimeout(()=>{
-    if(Math.random() < chance){
-      playJingle('win');
-      const base = CATALOG[S.branch].find(x => x.id === e.baseId) || CATALOG[S.branch][0];
-      const caught = cloneUnit(base);
-      caught.lvl = e.lvl; caught.maxHp = e.maxHp; caught.hp = e.maxHp; caught.atk = e.atk;
-      if(S.party.length < 3) S.party.push(caught);
-      $('bLog').textContent = 'Bravo ! ' + base.name + ' a été capturé !';
-      setTimeout(()=> { $('battleOverlay').classList.remove('on'); battle = null; updateHUD(); save(); }, 1000);
-    } else {
-      $('bLog').textContent = 'Oh non ! Il s’est libéré de la Méca-Sphère !';
-      battleBusy = false; renderBattle();
-    }
-  }, 800);
-};
-
-$('btnFlee').onclick = () => {
-  if(!battle || battleBusy) return;
-  $('battleOverlay').classList.remove('on');
-  battle = null;
-  say('Retraite', 'Tu as pris la fuite en toute sécurité.');
-};
-
-function gainXp(amount){
-  const p = S.party[S.activeIdx];
-  if(!p) return;
-  p.xp += amount;
-  while(p.xp >= p.lvl * 40){
-    p.xp -= p.lvl * 40;
-    p.lvl++;
-    p.maxHp += 14; p.hp = p.maxHp; p.atk += 4;
-  }
-}
-
-function endBattle(won){
-  $('battleOverlay').classList.remove('on');
-  if(won){
-    S.wins++;
-    const prize = 110 + battle.enemy.lvl * 18;
-    const xpGain = 22 + battle.enemy.lvl * 6;
-    S.money += prize;
-    gainXp(xpGain);
-    playJingle('win');
-    if(battle.isGym && !S.badges.includes(S.zone)){
-      S.badges.push(S.zone);
-      S.gems += 10;
-      say('🏅 Badge Obtenu !', 'Victoire contre ' + battle.enemy.name + ' ! +' + prize + ' 💰 et +10 💎 !');
-    } else {
-      say('Victoire !', 'Duel remporté ! +' + prize + ' 💰 et +' + xpGain + ' XP.');
-    }
-    if(S.activeQuest === 'q_race1' && S.wins >= 3){
-      S.money += 450; gainXp(45); S.completedQuests.push('q_race1'); S.activeQuest = null;
-    }
-  } else {
-    S.party.forEach(x => x.hp = x.maxHp);
-    S.pos = 90;
-    say('Dépannage Express', 'Ton véhicule a été remorqué et réparé à l’entrée de la zone.');
-  }
-  battle = null;
-  updateHUD(); save();
-}
-
-/* ============================================================================
-9. HUD & MODALES POKÉNAV (8 ONGLETS COMPLETS)
-   ============================================================================ */
-function updateHUD(){
-  const z = ZONES_DATA[S.branch][S.zone] || ZONES_DATA[S.branch][0];
-  $('zoneTitle').textContent = z.name;
-  $('zoneSub').textContent = 'Cap vers ' + z.city;
-  $('resMoney').textContent = S.money;
-  $('resGems').textContent = S.gems;
-  $('resBalls').textContent = S.balls;
-  $('resBadges').textContent = S.badges.length;
-
-  const hh = String(Math.floor(S.clockMin/60)).padStart(2,'0');
-  const mm = String(S.clockMin%60).padStart(2,'0');
-  $('hudClock').textContent = hh + ':' + mm;
-  $('hudDay').textContent = S.day;
-  $('hudWeather').textContent = S.weather;
-  $('btnToggleWalk').innerHTML = S.onFoot ? '🚗 Monter' : '🚶 Sortir';
-
-  $('partyCol').innerHTML = S.party.map((u, i) => `
-    <div class="party-slot ${i===S.activeIdx?'active':''} ${u.hp<=0?'ko':''}" onclick="selectParty(${i})">
-      <div class="slot-icon" style="background:${u.custom?.paint||u.color}">${S.branch==='auto'?'🏎️':'✈️'}</div>
+    <!-- BOÎTE DE DIALOGUE PNJ (STYLE POKÉMON) -->
+    <div id="characterDialogueBox">
       <div>
-        <div class="slot-lvl"><span>${esc(u.name.split(' ')[0])}</span><span>N.${u.lvl}</span></div>
-        <div class="slot-hp"><i style="width:${Math.max(0,(u.hp/u.maxHp)*100)}%"></i></div>
-        <div class="slot-xp"><i style="width:${Math.min(100,(u.xp/(u.lvl*40))*100)}%"></i></div>
+        <div id="speakerTag">MÉCANICIEN SAM</div>
+        <div id="dialogueContent">...</div>
+      </div>
+      <div id="dialogueNext">▼ ESPACE / A</div>
+    </div>
+
+    <!-- CONTRÔLES TACTILES MOBILE -->
+    <div id="touchControls">
+      <div class="dpad">
+        <div></div>
+        <div class="dpad-btn" data-dir="w">▲</div>
+        <div></div>
+        <div class="dpad-btn" data-dir="a">◀</div>
+        <div class="dpad-btn" style="background:#0f172a">●</div>
+        <div class="dpad-btn" data-dir="d">▶</div>
+        <div></div>
+        <div class="dpad-btn" data-dir="s">▼</div>
+        <div></div>
+      </div>
+
+      <div class="action-btns">
+        <button class="ab-btn btn-b" id="touchB" title="Menu Régions">B</button>
+        <button class="ab-btn btn-a" id="touchA" title="Parler / Valider">A</button>
       </div>
     </div>
-  `).join('');
-}
 
-window.selectParty = function(i){
-  S.activeIdx = i;
-  playJingle('talk');
-  updateHUD(); save();
-};
-
-function openMenu(tab='map'){
-  $('menuModal').classList.add('on');
-  document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('on', b.dataset.mtab === tab));
-  renderMenuTab(tab);
-}
-
-function renderMenuTab(tab){
-  const box = $('menuContent');
-  if(tab === 'map'){
-    box.innerHTML = ZONES_DATA[S.branch].map(z => {
-      const unlocked = z.id === 0 || S.badges.includes(z.id - 1) || z.id <= S.zone;
-      const badged = S.badges.includes(z.id);
-      return `<div class="item-card">
-        <div>
-          <strong>${z.id+1}. ${esc(z.city)} ${badged?'🏅':''}</strong>
-          <div style="font-size:.73rem;color:#475569">${esc(z.name)} • ${esc(z.gym)}</div>
+    <!-- INTERFACE DE COMBAT (MÊME ARCHITECTURE QUE L'EXEMPLE) -->
+    <div id="userInterface">
+      <div class="battle-hud-enemy">
+        <div class="b-title-row">
+          <span id="enemyName">F-14 TOMCAT</span>
+          <span id="enemyLvl">N.5</span>
         </div>
-        <button class="btn-act ${z.id===S.zone?'ok':''}" ${!unlocked?'disabled':''} onclick="travelTo(${z.id})">
-          ${z.id===S.zone?'Ici':(unlocked?'Voyager':'🔒')}
-        </button>
-      </div>`;
-    }).join('');
-  }
-  else if(tab === 'custom'){
-    const u = S.party[S.activeIdx];
-    const hasNeon = S.unlockedCosmetics.includes('cos_neon');
-    box.innerHTML = `
-      <div class="item-card" style="flex-direction:column;align-items:stretch">
-        <strong>🎨 Atelier de Personnalisation — ${esc(u.name)}</strong>
-        <label style="font-size:.76rem;font-weight:800;margin-top:6px">Couleur Carrosserie / Fuselage</label>
-        <input type="color" value="${u.custom.paint}" onchange="setCustom('paint',this.value)">
-        <label style="font-size:.76rem;font-weight:800">Couleur Bandes / Ailes</label>
-        <input type="color" value="${u.custom.stripe}" onchange="setCustom('stripe',this.value)">
-        <label style="font-size:.76rem;font-weight:800">Couleur Flammes Échappement</label>
-        <select onchange="setCustom('flame',this.value)">
-          <option value="#38bdf8" ${u.custom.flame==='#38bdf8'?'selected':''}>Bleu Nitro</option>
-          <option value="#f97316" ${u.custom.flame==='#f97316'?'selected':''}>Orange Flamme</option>
-          <option value="#a855f7" ${!hasNeon?'disabled':''} ${u.custom.flame==='#a855f7'?'selected':''}>Violet Plasma (Pack Néon 💎)</option>
-        </select>
-        <button class="btn-act ok" style="margin-top:8px" onclick="$('menuModal').classList.remove('on')">Valider le Design</button>
-      </div>`;
-  }
-  else if(tab === 'home'){
-    const cur = HOUSE_LEVELS[S.houseLvl-1];
-    const next = HOUSE_LEVELS[S.houseLvl];
-    box.innerHTML = `
-      <div class="item-card" style="flex-direction:column;align-items:stretch">
-        <strong>🏠 ${esc(cur.name)} (Niveau ${S.houseLvl}/6)</strong>
-        <p style="font-size:.78rem;color:#475569;margin:4px 0">${esc(cur.desc)}</p>
-        ${next ? `<button class="btn-act gold" ${S.money<next.cost?'disabled':''} onclick="upgradeHouse()">
-          Agrandir : ${esc(next.name)} (${next.cost} 💰)
-        </button>` : '<div style="color:#16a34a;font-weight:900;font-size:.82rem">✨ Domaine Maximum Atteint !</div>'}
-      </div>`;
-  }
-  else if(tab === 'quests'){
-    box.innerHTML = SIDE_QUESTS.map(q => {
-      const done = S.completedQuests.includes(q.id);
-      const active = S.activeQuest === q.id;
-      return `<div class="item-card">
-        <div>
-          <strong>${esc(q.title)}</strong>
-          <div style="font-size:.73rem;color:#475569">${esc(q.desc)}</div>
-          <div style="font-size:.72rem;font-weight:800;color:#16a34a">Récompense : +${q.rewardMoney} 💰 • +${q.rewardXp} XP</div>
+        <div class="hp-track">
+          <div id="enemyHealthBar" class="hp-fill"></div>
         </div>
-        <button class="btn-act ${active?'gold':(done?'ok':'')}" ${done||active?'disabled':''} onclick="acceptQuest('${q.id}')">
-          ${done?'Terminée':(active?'En cours':'Accepter')}
-        </button>
-      </div>`;
-    }).join('');
-  }
-  else if(tab === 'shop'){
-    const items = CATALOG[S.branch].filter(x => x.price > 0);
-    box.innerHTML = `
-      <div class="item-card">
-        <div><strong>🔴 Lot de 3 Méca-Sphères & Réparation Complète</strong><div style="font-size:.73rem;color:#475569">Restaure 100% des PV de toute l'équipe.</div></div>
-        <button class="btn-act ok" ${S.money<150?'disabled':''} onclick="buySupply()">150 💰</button>
-      </div>` + items.map(it => {
-        const owned = S.party.some(p => p.id === it.id);
-        return `<div class="item-card">
-          <div>
-            <strong>${esc(it.name)} (N.${it.lvl})</strong>
-            <div style="font-size:.73rem;color:#475569">PV ${it.maxHp} • Attaque ${it.atk}</div>
-          </div>
-          <button class="btn-act" ${owned||S.money<it.price?'disabled':''} onclick="buyUnit('${it.id}')">
-            ${owned?'Dans l’équipe':it.price+' 💰'}
-          </button>
-        </div>`;
-      }).join('');
-  }
-  else if(tab === 'gems'){
-    box.innerHTML = `
-      <div class="item-card" style="flex-direction:column;align-items:stretch;background:#f5f3ff;border-color:#c4b5fd">
-        <strong>💎 Cristaux Apex & Soutien au Développeur</strong>
-        <p style="font-size:.75rem;color:#4c1d95;margin:4px 0">100 % cosmétique (aucun avantage de puissance en duel). Soutiens le projet avec un don facultatif :</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-          <button class="apple-pay-btn" onclick="donatePack(25)"> Pay • 2,99 € (+25 💎)</button>
-          <button class="btn-act gem" onclick="donatePack(80)">💳 7,99 € (+80 💎)</button>
-        </div>
-      </div>` + COSMETIC_SHOP.map(c => {
-        const owned = S.unlockedCosmetics.includes(c.id);
-        return `<div class="item-card">
-          <div>
-            <strong>${esc(c.name)}</strong>
-            <div style="font-size:.73rem;color:#475569">${esc(c.desc)}</div>
-          </div>
-          <button class="btn-act gem" ${owned||S.gems<c.gems?'disabled':''} onclick="buyCosmetic('${c.id}')">
-            ${owned?'Débloqué':c.gems+' 💎'}
-          </button>
-        </div>`;
-      }).join('');
-  }
-  else if(tab === 'refer'){
-    box.innerHTML = `
-      <div class="item-card" style="flex-direction:column;align-items:stretch">
-        <strong>🎁 Parrainage Pilotes</strong>
-        <p style="font-size:.76rem;color:#475569;margin:4px 0">Partage ton code d'invitation avec un ami pour recevoir des Cristaux Apex :</p>
-        <div style="background:#f1f5f9;padding:8px;border-radius:8px;font:900 .95rem var(--m);text-align:center">${S.myCode}</div>
-        <input id="refInput" placeholder="Entrer le code d'un ami (ex: APEX-9K2L)" ${S.usedRef?'disabled':''}>
-        <button class="btn-act gold" ${S.usedRef?'disabled':''} onclick="redeemRef()">
-          ${S.usedRef?'Code déjà validé ✔':'Valider le code (+15 💎 & +300 💰)'}
-        </button>
-      </div>`;
-  }
-  else if(tab === 'social'){
-    box.innerHTML = `
-      <div class="item-card" style="flex-direction:column;align-items:stretch">
-        <strong>💾 Profil Pilote : ${esc(S.pilot)}</strong>
-        <div style="font-size:.76rem;color:#475569;margin:4px 0">Branche : ${S.branch==='auto'?'Automobile 🏎️':'Aéronautique ✈️'} • Duels gagnés : ${S.wins}</div>
-        <button class="btn-act red" style="margin-top:8px" onclick="resetGame()">Réinitialiser la sauvegarde</button>
-      </div>`;
-  }
-}
+      </div>
 
-window.travelTo = id => { S.zone = id; S.pos = 90; checkQuestArrival(); $('menuModal').classList.remove('on'); updateHUD(); save(); };
-window.setCustom = (k, v) => { S.party[S.activeIdx].custom[k] = v; save(); };
-window.upgradeHouse = () => {
-  const next = HOUSE_LEVELS[S.houseLvl];
-  if(next && S.money >= next.cost){ S.money -= next.cost; S.houseLvl++; playJingle('win'); updateHUD(); save(); renderMenuTab('home'); }
-};
-window.acceptQuest = id => { S.activeQuest = id; playJingle('talk'); save(); renderMenuTab('quests'); };
-window.buySupply = () => {
-  if(S.money >= 150){ S.money -= 150; S.balls += 3; S.party.forEach(x=>x.hp=x.maxHp); playJingle('coin'); updateHUD(); save(); renderMenuTab('shop'); }
-};
-window.buyUnit = id => {
-  const it = CATALOG[S.branch].find(x => x.id === id);
-  if(it && S.money >= it.price){
-    S.money -= it.price;
-    if(S.party.length < 3) S.party.push(cloneUnit(it));
-    else S.party[S.activeIdx] = cloneUnit(it);
-    playJingle('win'); updateHUD(); save(); renderMenuTab('shop');
-  }
-};
-window.donatePack = g => { S.gems += g; playJingle('win'); updateHUD(); save(); renderMenuTab('gems'); };
-window.buyCosmetic = id => {
-  const c = COSMETIC_SHOP.find(x => x.id === id);
-  if(c && S.gems >= c.gems && !S.unlockedCosmetics.includes(id)){
-    S.gems -= c.gems; S.unlockedCosmetics.push(id);
-    if(c.type === 'vehicle'){
-      const u = S.party[S.activeIdx];
-      u.custom.paint = c.color; u.custom.stripe = c.stripe; u.custom.flame = c.flame;
+      <div class="battle-hud-player">
+        <div class="b-title-row">
+          <span id="playerName">GT TURBO</span>
+          <span id="playerLvl">N.5</span>
+        </div>
+        <div class="hp-track">
+          <div id="playerHealthBar" class="hp-fill"></div>
+        </div>
+        <div style="font-size:8px;margin-top:6px;color:#475569" id="playerHpText">100 / 100 PV</div>
+      </div>
+
+      <div class="battle-bottom-bar">
+        <div id="dialogueBox">Un bolide sauvage apparaît !</div>
+        <div id="attacksBox"></div>
+        <div class="type-panel">
+          <div id="attackType" style="font-size:10px;color:#0284c7">TYPE</div>
+          <button class="mini-btn" id="btnCapture" style="width:100%;background:#fef08a">🔴 CAPTURER</button>
+          <button class="mini-btn" id="btnRun" style="width:100%;background:#fee2e2">🏃 FUIR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALE RÉGIONS & HANGAR -->
+    <div id="modalOverlay">
+      <div class="modal-window">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span id="modalTitle" style="font-size:12px">CARTE DES 6 RÉGIONS</span>
+          <button class="mini-btn" id="btnCloseModal">FERMER ✖</button>
+        </div>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. MOTEUR AUDIO SYNTHÉTIQUE (AUTONOME SANS FICHIERS EXTERNES MANQUANTS)
+       ========================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function play(freq, dur = 0.1, type = 'square', vol = 0.05) {
+        if (!enabled) return;
+        try {
+          if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+      return {
+        toggle() { enabled = !enabled; return enabled; },
+        talk() { play(580, 0.06, 'square', 0.04); },
+        hit() { play(130, 0.16, 'sawtooth', 0.08); },
+        turbo() { play(320, 0.12, 'triangle', 0.06); setTimeout(() => play(540, 0.15, 'triangle', 0.06), 80); },
+        victory() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => play(f, 0.14, 'square', 0.05), i * 100)); },
+        encounter() { [440, 330, 520, 290, 620].forEach((f, i) => setTimeout(() => play(f, 0.07, 'sawtooth', 0.06), i * 55)); }
+      };
+    })();
+
+    /* ==========================================================================
+       2. DONNÉES : ATTAQUES, VOITURES & AVIONS, ET 6 RÉGIONS INÉDITES
+       ========================================================================== */
+    const ATTACKS = {
+      'Turbo Boost': { name: 'Turbo Boost', damage: 24, type: 'PUISSANCE', color: '#dc2626', anim: 'dash' },
+      'Drift Éclair': { name: 'Drift Éclair', damage: 20, type: 'TECHNIQUE', color: '#eab308', anim: 'dash' },
+      'Postcombustion': { name: 'Postcombustion', damage: 30, type: 'AÉRO', color: '#0284c7', anim: 'missile' },
+      'Missile Mach-2': { name: 'Missile Mach-2', damage: 34, type: 'AÉRO', color: '#7c3aed', anim: 'missile' },
+      'Freinage Tardif': { name: 'Freinage Tardif', damage: 18, type: 'TECHNIQUE', color: '#16a34a', anim: 'dash' },
+      'Surcharge V12': { name: 'Surcharge V12', damage: 28, type: 'PUISSANCE', color: '#ea580c', anim: 'missile' }
+    };
+
+    const MACHINES = {
+      GT_TURBO: {
+        id: 'GT_TURBO',
+        name: 'GT-R APEX',
+        category: 'VOITURE',
+        lvl: 5,
+        hp: 100,
+        maxHp: 100,
+        color: '#dc2626',
+        accent: '#ffffff',
+        attacks: ['Turbo Boost', 'Drift Éclair', 'Freinage Tardif', 'Surcharge V12']
+      },
+      F14_JET: {
+        id: 'F14_JET',
+        name: 'F-14 SUPERSONIC',
+        category: 'AVION',
+        lvl: 6,
+        hp: 110,
+        maxHp: 110,
+        color: '#0284c7',
+        accent: '#facc15',
+        attacks: ['Postcombustion', 'Missile Mach-2', 'Drift Éclair', 'Turbo Boost']
+      },
+      HYPER_V12: {
+        id: 'HYPER_V12',
+        name: 'HYPERCAR SOLAR',
+        category: 'VOITURE',
+        lvl: 9,
+        hp: 130,
+        maxHp: 130,
+        color: '#f59e0b',
+        accent: '#0f172a',
+        attacks: ['Surcharge V12', 'Turbo Boost', 'Drift Éclair', 'Postcombustion']
+      },
+      STEALTH_X: {
+        id: 'STEALTH_X',
+        name: 'FURTIF NIGHTHAWK',
+        category: 'AVION',
+        lvl: 11,
+        hp: 140,
+        maxHp: 140,
+        color: '#334155',
+        accent: '#38bdf8',
+        attacks: ['Missile Mach-2', 'Postcombustion', 'Freinage Tardif', 'Surcharge V12']
+      }
+    };
+
+    // 6 Régions originales inspirées de circuits et bases aériennes
+    const REGIONS = [
+      {
+        id: 0,
+        name: 'BOURG-PISTON & PISTE SUD',
+        desc: 'Bitume d’essai et hautes herbes mécaniques',
+        grassColor: '#4ade80',
+        tallGrassColor: '#15803d',
+        roadColor: '#64748b',
+        waterColor: '#0ea5e9',
+        wildPool: ['GT_TURBO', 'F14_JET'],
+        npcs: [
+          {
+            tx: 11, ty: 8, name: 'MÉCANICIEN SAM', color: '#2563eb',
+            dialogue: [
+              'Salut pilote ! Bienvenue à BOURG-PISTON.',
+              'Les zones d’herbe foncée et les pistes abritent des voitures et des avions sauvages !',
+              'Tiens, prends 150 💰 et 2 Méca-Sphères pour ton hangar !'
+            ],
+            giftMoney: 150, giftBalls: 2
+          },
+          {
+            tx: 18, ty: 11, name: 'CHAMPIONNE LÉA', color: '#dc2626',
+            dialogue: [
+              'Je suis Léa, Championne de Bourg-Piston !',
+              'Voyons si ton moteur tient la cadence face à mon F-14 Supersonic !'
+            ],
+            bossMachine: 'F14_JET', badgeId: 0
+          }
+        ]
+      },
+      {
+        id: 1,
+        name: 'CANYON MACH-1 (BASE EDWARDS)',
+        desc: 'Désert rouge et couloir aérien supersonique',
+        grassColor: '#fcd34d',
+        tallGrassColor: '#d97706',
+        roadColor: '#78350f',
+        waterColor: '#0284c7',
+        wildPool: ['F14_JET', 'HYPER_V12'],
+        npcs: [
+          {
+            tx: 12, ty: 9, name: 'INGÉNIEURE ARIA', color: '#7c3aed',
+            dialogue: [
+              'Ici au Canyon Mach-1, les avions de chasse rasent le sol à 1200 km/h !',
+              'Utilise tes attaques AÉRO pour percer les défenses blindées.'
+            ],
+            giftMoney: 200
+          },
+          {
+            tx: 19, ty: 8, name: 'CMDT. MAVERICK', color: '#0f172a',
+            dialogue: [
+              'Autorisation de décollage refusée ! Prouve ta valeur en duel aérien !'
+            ],
+            bossMachine: 'STEALTH_X', badgeId: 1
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: 'COL DU STELVIO & ALPES',
+        desc: 'Virages en épingle enneigés et haute altitude',
+        grassColor: '#e0f2fe',
+        tallGrassColor: '#38bdf8',
+        roadColor: '#334155',
+        waterColor: '#1d4ed8',
+        wildPool: ['HYPER_V12', 'GT_TURBO'],
+        npcs: [
+          {
+            tx: 14, ty: 10, name: 'PILOTE MARCO', color: '#16a34a',
+            dialogue: [
+              '48 virages en épingle t’attendent sur le Stelvio !',
+              'Garde tes freins au frais et capture les prototypes rares.'
+            ],
+            giftBalls: 3
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: 'BAIE DE NÉO-TOKYO',
+        desc: 'Autoroute côtière nocturne & porte-avions',
+        grassColor: '#312e81',
+        tallGrassColor: '#6366f1',
+        roadColor: '#0f172a',
+        waterColor: '#0369a1',
+        wildPool: ['HYPER_V12', 'STEALTH_X'],
+        npcs: [
+          {
+            tx: 15, ty: 9, name: 'MAÎTRE DRIFT KENJI', color: '#ec4899',
+            dialogue: [
+              'Sous les néons de Tokyo, chaque dérapage compte !',
+              'Affronte mon Hypercar Solar pour décrocher le Badge Touge !'
+            ],
+            bossMachine: 'HYPER_V12', badgeId: 3
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       3. GRILLE DE CARTE TOP-DOWN (STYLE CHRIS COURSES : 0=SOL, 1=ARBRE/MUR, 2=HERBE HAUTE, 3=ROUTE, 4=EAU, 5=HANGAR)
+       ========================================================================== */
+    const TILE_SIZE = 48;
+    const MAP_COLS = 28;
+    const MAP_ROWS = 20;
+
+    // Génération d'une carte riche et structurée façon Bourg Palette / Pellet Town
+    const WORLD_GRID = [];
+    for (let r = 0; r < MAP_ROWS; r++) {
+      const row = [];
+      for (let c = 0; c < MAP_COLS; c++) {
+        if (r === 0 || r === MAP_ROWS - 1 || c === 0 || c === MAP_COLS - 1) {
+          row.push(1); // Bordure d'arbres
+        } else if (c >= 8 && c <= 10 && r >= 4 && r <= 16) {
+          row.push(3); // Route principale Nord-Sud
+        } else if (r >= 9 && r <= 11 && c >= 8 && c <= 22) {
+          row.push(3); // Avenue Est-Ouest
+        } else if (c >= 4 && c <= 6 && r >= 4 && r <= 6) {
+          row.push(5); // Hangar / Garage du joueur
+        } else if (c >= 14 && c <= 21 && r >= 3 && r <= 7) {
+          row.push(2); // Zone de rencontre (Herbes hautes / Piste sauvage)
+        } else if (c >= 13 && c <= 20 && r >= 13 && r <= 16) {
+          row.push(2); // Seconde zone de rencontre
+        } else if (c >= 3 && c <= 6 && r >= 13 && r <= 16) {
+          row.push(4); // Lac / Baie d'hydravions
+        } else {
+          row.push(0); // Terrain libre
+        }
+      }
+      WORLD_GRID.push(row);
     }
-    playJingle('win'); updateHUD(); save(); renderMenuTab('gems');
-  }
-};
-window.redeemRef = () => {
-  const val = ($('refInput').value||'').trim();
-  if(val.length >= 4 && !S.usedRef){
-    S.usedRef = true; S.gems += 15; S.money += 300; playJingle('win'); updateHUD(); save(); renderMenuTab('refer');
-  }
-};
-window.resetGame = () => { localStorage.removeItem('pr_openworld_v3'); location.reload(); };
 
-/* ============================================================================
-10. CONTRÔLES TACTILES, CLAVIER & DÉMARRAGE
-   ============================================================================ */
-function startCareer(branch){
-  const name = ($('pilotInput').value || '').trim() || 'Pilote';
-  S.pilot = name; S.branch = branch;
-  S.party = [cloneUnit(CATALOG[branch][0])];
-  S.activeIdx = 0;
-  $('starterModal').classList.remove('on');
-  playJingle('win');
-  say('Prof. Kármán', 'Bonne route ' + name + ' ! Approche-toi de Sam devant toi et appuie sur A.');
-  updateHUD(); save();
-}
+    /* ==========================================================================
+       4. ÉTAT DU JEU & CLASSES (SPRITE, BOUNDARY, CHARACTER, MACHINE)
+       ========================================================================== */
+    const canvas = document.getElementById('gameCanvas');
+    const c = canvas.getContext('2d');
 
-$('pickCar').onclick = () => startCareer('auto');
-$('pickPlane').onclick = () => startCareer('aero');
+    const STATE = {
+      regionIdx: 0,
+      money: 500,
+      balls: 5,
+      badges: [],
+      party: [
+        JSON.parse(JSON.stringify(MACHINES.GT_TURBO)),
+        JSON.parse(JSON.stringify(MACHINES.F14_JET))
+      ],
+      activePartyIdx: 0,
+      talkedIds: []
+    };
 
-$('btnTalk').onclick = interactA;
-$('dialogPanel').onclick = interactA;
-$('btnMenu').onclick = () => openMenu('map');
-$('btnMinimap').onclick = () => openMenu('map');
-$('btnCloseMenu').onclick = () => $('menuModal').classList.remove('on');
-$('btnGoHome').onclick = () => openMenu('home');
-$('btnQuickCustom').onclick = () => openMenu('custom');
-$('btnQuickQuests').onclick = () => openMenu('quests');
-$('btnOpenGemShop').onclick = () => openMenu('gems');
-$('btnToggleWalk').onclick = () => { S.onFoot = !S.onFoot; playJingle('talk'); updateHUD(); save(); };
+    function rectangularCollision({ rectangle1, rectangle2 }) {
+      return (
+        rectangle1.position.x + rectangle1.width >= rectangle2.position.x &&
+        rectangle1.position.x <= rectangle2.position.x + rectangle2.width &&
+        rectangle1.position.y <= rectangle2.position.y + rectangle2.height &&
+        rectangle1.position.y + rectangle1.height >= rectangle2.position.y
+      );
+    }
 
-$('btnSound').onclick = () => { soundOn = !soundOn; $('btnSound').textContent = soundOn ? '🔊' : '🔇'; };
-$('btnFullscreen').onclick = () => {
-  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
-  else document.exitFullscreen?.();
-};
+    class Boundary {
+      static width = TILE_SIZE;
+      static height = TILE_SIZE;
+      constructor({ position }) {
+        this.position = position;
+        this.width = TILE_SIZE;
+        this.height = TILE_SIZE;
+      }
+    }
 
-document.querySelectorAll('.m-tab').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('on'));
-    btn.classList.add('on');
-    renderMenuTab(btn.dataset.mtab);
-  };
-});
+    class Character {
+      constructor({ position, name, color, dialogue, giftMoney = 0, giftBalls = 0, bossMachine = null, badgeId = null }) {
+        this.position = position;
+        this.width = 40;
+        this.height = 40;
+        this.name = name;
+        this.color = color;
+        this.dialogue = dialogue;
+        this.dialogueIndex = 0;
+        this.giftMoney = giftMoney;
+        this.giftBalls = giftBalls;
+        this.bossMachine = bossMachine;
+        this.badgeId = badgeId;
+      }
 
-// Boutons X (Avancer) et B (Reculer) en maintien tactile & souris
-const bindHold = (el, key) => {
-  const on = e => { e.preventDefault(); keys[key] = true; };
-  const off = e => { e.preventDefault(); keys[key] = false; };
-  el.addEventListener('touchstart', on, {passive:false});
-  el.addEventListener('touchend', off);
-  el.addEventListener('mousedown', on);
-  el.addEventListener('mouseup', off);
-  el.addEventListener('mouseleave', off);
-};
-bindHold($('btnAccel'), 'up');
-bindHold($('btnBrake'), 'down');
+      draw(offsetX, offsetY) {
+        const sx = this.position.x + offsetX;
+        const sy = this.position.y + offsetY;
+        // Ombre
+        c.fillStyle = 'rgba(0,0,0,0.3)';
+        c.beginPath();
+        c.ellipse(sx + 20, sy + 36, 14, 6, 0, 0, Math.PI * 2);
+        c.fill();
 
-window.addEventListener('keydown', e => {
-  if(e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
-  if(e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
-  if(e.key === ' ' || e.key === 'Enter') interactA();
-});
-window.addEventListener('keyup', e => {
-  if(e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
-  if(e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
-});
+        // Corps pixel-art
+        c.fillStyle = this.color;
+        c.fillRect(sx + 8, sy + 16, 24, 18);
+        c.strokeStyle = '#000';
+        c.lineWidth = 3;
+        c.strokeRect(sx + 8, sy + 16, 24, 18);
 
-// Horloge du monde
-setInterval(() => {
-  if(!S.pilot) return;
-  S.clockMin++;
-  if(S.clockMin >= 1440){ S.clockMin = 0; S.day++; S.weather = ['☀️','⛅','🌧️','🌙'][S.day%4]; }
-  updateHUD();
-}, 4000);
+        // Tête & Casque de pilote
+        c.fillStyle = '#fde68a';
+        c.fillRect(sx + 10, sy + 2, 20, 14);
+        c.strokeRect(sx + 10, sy + 2, 20, 14);
+        c.fillStyle = '#0f172a';
+        c.fillRect(sx + 10, sy + 2, 20, 5);
 
-load();
-resizeCanvas();
-if(S.pilot && S.party.length){
-  $('starterModal').classList.remove('on');
-  updateHUD();
-}
-requestAnimationFrame(gameLoop);
-</script>
+        // Bulle "!" au-dessus du PNJ
+        c.fillStyle = '#facc15';
+        c.fillRect(sx + 14, sy - 16, 12, 12);
+        c.strokeRect(sx + 14, sy - 16, 12, 12);
+        c.fillStyle = '#000';
+        c.font = '9px "Press Start 2P"';
+        c.fillText('!', sx + 16, sy - 6);
+      }
+    }
+
+    // Joueur centré à l'écran (caméra qui suit le monde comme dans Chris Courses)
+    const player = {
+      position: { x: canvas.width / 2 - 20, y: canvas.height / 2 - 20 },
+      width: 36,
+      height: 36,
+      direction: 'down',
+      frame: 0,
+      elapsed: 0,
+      animate: false,
+      isInteracting: false,
+      interactionAsset: null
+    };
+
+    const camera = { x: -120, y: -120 };
+    let boundaries = [];
+    let battleZones = [];
+    let characters = [];
+
+    function loadRegion(idx) {
+      STATE.regionIdx = idx;
+      const reg = REGIONS[idx];
+      document.getElementById('hudRegionName').textContent = reg.name;
+      document.getElementById('hudRegionDesc').textContent = reg.desc;
+
+      boundaries = [];
+      battleZones = [];
+      characters = [];
+
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let col = 0; col < MAP_COLS; col++) {
+          const tile = WORLD_GRID[r][col];
+          const pos = { x: col * TILE_SIZE, y: r * TILE_SIZE };
+          if (tile === 1 || tile === 4 || tile === 5) {
+            boundaries.push(new Boundary({ position: pos }));
+          } else if (tile === 2) {
+            battleZones.push(new Boundary({ position: pos }));
+          }
+        }
+      }
+
+      reg.npcs.forEach(n => {
+        const npc = new Character({
+          position: { x: n.tx * TILE_SIZE + 4, y: n.ty * TILE_SIZE + 4 },
+          name: n.name,
+          color: n.color,
+          dialogue: n.dialogue,
+          giftMoney: n.giftMoney || 0,
+          giftBalls: n.giftBalls || 0,
+          bossMachine: n.bossMachine || null,
+          badgeId: n.badgeId !== undefined ? n.badgeId : null
+        });
+        characters.push(npc);
+        boundaries.push(new Boundary({ position: { x: n.tx * TILE_SIZE, y: n.ty * TILE_SIZE } }));
+      });
+
+      camera.x = canvas.width / 2 - 9 * TILE_SIZE;
+      camera.y = canvas.height / 2 - 10 * TILE_SIZE;
+      updateHud();
+    }
+
+    function updateHud() {
+      document.getElementById('hudMoney').textContent = STATE.money;
+      document.getElementById('hudBalls').textContent = STATE.balls;
+      document.getElementById('hudBadges').textContent = STATE.badges.length;
+    }
+
+    /* ==========================================================================
+       5. RENDU PIXEL-ART DE LA CARTE, DU HANGAR, DES VOITURES & DU PILOTE
+       ========================================================================== */
+    function drawWorldMap() {
+      const reg = REGIONS[STATE.regionIdx];
+      c.fillStyle = '#0f172a';
+      c.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let col = 0; col < MAP_COLS; col++) {
+          const tile = WORLD_GRID[r][col];
+          const sx = col * TILE_SIZE + camera.x;
+          const sy = r * TILE_SIZE + camera.y;
+          if (sx < -TILE_SIZE || sx > canvas.width || sy < -TILE_SIZE || sy > canvas.height) continue;
+
+          // Sol de base
+          c.fillStyle = reg.grassColor;
+          c.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
+
+          if (tile === 1) {
+            // Arbre / Rocher pixel art
+            c.fillStyle = '#14532d';
+            c.fillRect(sx + 6, sy + 6, 36, 36);
+            c.strokeStyle = '#000';
+            c.lineWidth = 3;
+            c.strokeRect(sx + 6, sy + 6, 36, 36);
+            c.fillStyle = '#166534';
+            c.fillRect(sx + 10, sy + 10, 20, 20);
+          } else if (tile === 2) {
+            // Zone de rencontre sauvage (Herbes hautes / Piste d'essai)
+            c.fillStyle = reg.tallGrassColor;
+            c.fillRect(sx + 4, sy + 4, 40, 40);
+            c.fillStyle = 'rgba(0,0,0,0.2)';
+            c.fillRect(sx + 10, sy + 12, 6, 16);
+            c.fillRect(sx + 24, sy + 18, 6, 16);
+          } else if (tile === 3) {
+            // Route asphaltée avec marquage
+            c.fillStyle = reg.roadColor;
+            c.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
+            c.fillStyle = '#f8fafc';
+            c.fillRect(sx + 20, sy + 12, 6, 16);
+          } else if (tile === 4) {
+            // Eau / Base hydravion
+            c.fillStyle = reg.waterColor;
+            c.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
+            c.fillStyle = 'rgba(255,255,255,0.4)';
+            c.fillRect(sx + 8, sy + 14, 18, 4);
+          } else if (tile === 5) {
+            // Hangar / Garage Pixel Art
+            c.fillStyle = '#dc2626';
+            c.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
+            c.strokeStyle = '#000';
+            c.lineWidth = 3;
+            c.strokeRect(sx, sy, TILE_SIZE, TILE_SIZE);
+          }
+        }
+      }
+
+      // Enseigne du Hangar
+      const hx = 4 * TILE_SIZE + camera.x;
+      const hy = 4 * TILE_SIZE + camera.y;
+      c.fillStyle = '#ffffff';
+      c.fillRect(hx + 14, hy + 46, 116, 24);
+      c.strokeStyle = '#000';
+      c.lineWidth = 3;
+      c.strokeRect(hx + 14, hy + 46, 116, 24);
+      c.fillStyle = '#000';
+      c.font = '9px "Press Start 2P"';
+      c.fillText('HANGAR HQ', hx + 26, hy + 62);
+
+      // Dessin des PNJ
+      characters.forEach(ch => ch.draw(camera.x, camera.y));
+
+      // Dessin du Joueur au centre
+      drawPlayerSprite();
+    }
+
+    function drawPlayerSprite() {
+      const px = player.position.x;
+      const py = player.position.y;
+      const step = player.animate ? Math.sin(player.elapsed * 0.35) * 4 : 0;
+
+      // Ombre
+      c.fillStyle = 'rgba(0,0,0,0.35)';
+      c.beginPath();
+      c.ellipse(px + 18, py + 34, 14, 6, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Jambes animées
+      c.fillStyle = '#1e293b';
+      c.fillRect(px + 9, py + 26 + step, 7, 9);
+      c.fillRect(px + 20, py + 26 - step, 7, 9);
+
+      // Blouson de pilote rouge & blanc
+      c.fillStyle = '#ef4444';
+      c.fillRect(px + 6, py + 14, 24, 15);
+      c.strokeStyle = '#000';
+      c.lineWidth = 3;
+      c.strokeRect(px + 6, py + 14, 24, 15);
+
+      // Tête & Casquette
+      c.fillStyle = '#fde68a';
+      c.fillRect(px + 8, py + 1, 20, 13);
+      c.strokeRect(px + 8, py + 1, 20, 13);
+      c.fillStyle = '#dc2626';
+      c.fillRect(px + 7, py, 22, 5);
+    }
+
+    /* ==========================================================================
+       6. DÉPLACEMENTS, COLLISIONS & INTERACTIONS PNJ (LOGIQUE CHRIS COURSES)
+       ========================================================================== */
+    const keys = { w: { pressed: false }, a: { pressed: false }, s: { pressed: false }, d: { pressed: false } };
+    let lastKey = '';
+    const battle = { initiated: false };
+
+    function checkForCharacterCollision(offsetX, offsetY) {
+      player.interactionAsset = null;
+      for (let i = 0; i < characters.length; i++) {
+        const ch = characters[i];
+        const worldRect = {
+          position: { x: ch.position.x + camera.x + offsetX, y: ch.position.y + camera.y + offsetY },
+          width: ch.width + 16,
+          height: ch.height + 16
+        };
+        const playerBox = {
+          position: { x: player.position.x - 8, y: player.position.y - 8 },
+          width: player.width + 16,
+          height: player.height + 16
+        };
+        if (rectangularCollision({ rectangle1: playerBox, rectangle2: worldRect })) {
+          player.interactionAsset = ch;
+          break;
+        }
+      }
+    }
+
+    function animate() {
+      const animationId = window.requestAnimationFrame(animate);
+      if (battle.initiated) return;
+
+      drawWorldMap();
+      let moving = true;
+      player.animate = false;
+
+      if (player.isInteracting || document.getElementById('modalOverlay').classList.contains('on')) return;
+
+      // Vérification des rencontres aléatoires dans les zones sauvages (tile === 2)
+      if (keys.w.pressed || keys.a.pressed || keys.s.pressed || keys.d.pressed) {
+        for (let i = 0; i < battleZones.length; i++) {
+          const bz = battleZones[i];
+          const bzScreen = {
+            position: { x: bz.position.x + camera.x, y: bz.position.y + camera.y },
+            width: bz.width,
+            height: bz.height
+          };
+          if (rectangularCollision({ rectangle1: player, rectangle2: bzScreen }) && Math.random() < 0.012) {
+            window.cancelAnimationFrame(animationId);
+            triggerBattleTransition(null, null);
+            return;
+          }
+        }
+      }
+
+      const speed = 3.5;
+      if (keys.w.pressed && lastKey === 'w') {
+        player.animate = true;
+        player.elapsed++;
+        checkForCharacterCollision(0, speed);
+        for (const b of boundaries) {
+          if (rectangularCollision({
+            rectangle1: player,
+            rectangle2: { position: { x: b.position.x + camera.x, y: b.position.y + camera.y + speed }, width: b.width, height: b.height }
+          })) { moving = false; break; }
+        }
+        if (moving) camera.y += speed;
+      } else if (keys.a.pressed && lastKey === 'a') {
+        player.animate = true;
+        player.elapsed++;
+        checkForCharacterCollision(speed, 0);
+        for (const b of boundaries) {
+          if (rectangularCollision({
+            rectangle1: player,
+            rectangle2: { position: { x: b.position.x + camera.x + speed, y: b.position.y + camera.y }, width: b.width, height: b.height }
+          })) { moving = false; break; }
+        }
+        if (moving) camera.x += speed;
+      } else if (keys.s.pressed && lastKey === 's') {
+        player.animate = true;
+        player.elapsed++;
+        checkForCharacterCollision(0, -speed);
+        for (const b of boundaries) {
+          if (rectangularCollision({
+            rectangle1: player,
+            rectangle2: { position: { x: b.position.x + camera.x, y: b.position.y + camera.y - speed }, width: b.width, height: b.height }
+          })) { moving = false; break; }
+        }
+        if (moving) camera.y -= speed;
+      } else if (keys.d.pressed && lastKey === 'd') {
+        player.animate = true;
+        player.elapsed++;
+        checkForCharacterCollision(-speed, 0);
+        for (const b of boundaries) {
+          if (rectangularCollision({
+            rectangle1: player,
+            rectangle2: { position: { x: b.position.x + camera.x - speed, y: b.position.y + camera.y }, width: b.width, height: b.height }
+          })) { moving = false; break; }
+        }
+        if (moving) camera.x -= speed;
+      }
+    }
+
+    function handleInteract() {
+      if (battle.initiated) return;
+      const box = document.getElementById('characterDialogueBox');
+
+      if (player.isInteracting) {
+        SoundFX.talk();
+        const npc = player.interactionAsset;
+        npc.dialogueIndex++;
+        if (npc.dialogueIndex < npc.dialogue.length) {
+          document.getElementById('dialogueContent').textContent = npc.dialogue[npc.dialogueIndex];
+          return;
+        }
+        // Fin du dialogue PNJ
+        player.isInteracting = false;
+        npc.dialogueIndex = 0;
+        box.style.display = 'none';
+
+        const talkKey = STATE.regionIdx + '_' + npc.name;
+        if (!STATE.talkedIds.includes(talkKey)) {
+          STATE.talkedIds.push(talkKey);
+          if (npc.giftMoney) STATE.money += npc.giftMoney;
+          if (npc.giftBalls) STATE.balls += npc.giftBalls;
+          updateHud();
+        }
+        if (npc.bossMachine) {
+          triggerBattleTransition(npc.bossMachine, npc.badgeId);
+        }
+        return;
+      }
+
+      // Vérifie collision proche avec un PNJ dans les 4 directions
+      checkForCharacterCollision(0, 12);
+      if (!player.interactionAsset) checkForCharacterCollision(0, -12);
+      if (!player.interactionAsset) checkForCharacterCollision(12, 0);
+      if (!player.interactionAsset) checkForCharacterCollision(-12, 0);
+
+      if (player.interactionAsset) {
+        SoundFX.talk();
+        const npc = player.interactionAsset;
+        document.getElementById('speakerTag').textContent = npc.name;
+        document.getElementById('dialogueContent').textContent = npc.dialogue[0];
+        box.style.display = 'flex';
+        player.isInteracting = true;
+      }
+    }
+
+    /* ==========================================================================
+       7. SCÈNE DE COMBAT (VOITURES & AVIONS À LA PLACE DE DRAGGLE & EMBY)
+       ========================================================================== */
+    let enemyUnit = null;
+    let playerUnit = null;
+    let battleAnimId = null;
+    let battleQueue = [];
+    let currentBadgeReward = null;
+    let enemyShakeX = 0;
+    let playerShakeX = 0;
+    let projectile = null;
+
+    function triggerBattleTransition(forcedMachineId, badgeId) {
+      battle.initiated = true;
+      currentBadgeReward = badgeId;
+      SoundFX.encounter();
+
+      const overlay = document.getElementById('overlappingDiv');
+      let flashes = 0;
+      const interval = setInterval(() => {
+        overlay.style.opacity = overlay.style.opacity === '1' ? '0' : '1';
+        flashes++;
+        if (flashes >= 6) {
+          clearInterval(interval);
+          overlay.style.opacity = '1';
+          setTimeout(() => {
+            initBattle(forcedMachineId);
+            animateBattle();
+            overlay.style.opacity = '0';
+          }, 200);
+        }
+      }, 110);
+    }
+
+    function drawMachineBattleSprite(unit, x, y, isEnemy) {
+      c.save();
+      c.translate(x, y);
+      if (isEnemy) c.scale(-1.5, 1.5);
+      else c.scale(1.6, 1.6);
+
+      // Ombre au sol
+      c.fillStyle = 'rgba(0,0,0,0.28)';
+      c.beginPath();
+      c.ellipse(0, 28, 56, 12, 0, 0, Math.PI * 2);
+      c.fill();
+
+      if (unit.category === 'VOITURE') {
+        // Aileron
+        c.fillStyle = '#0f172a';
+        c.fillRect(-52, -10, 8, 16);
+        c.fillRect(-58, -14, 18, 5);
+        // Carrosserie
+        c.fillStyle = unit.color;
+        c.strokeStyle = '#000';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(-50, 18); c.lineTo(-46, -2); c.lineTo(-20, -20);
+        c.lineTo(18, -20); c.lineTo(48, -2); c.lineTo(54, 18);
+        c.closePath();
+        c.fill(); c.stroke();
+        // Bande racing
+        c.fillStyle = unit.accent;
+        c.fillRect(-16, -18, 30, 5);
+        // Vitres
+        c.fillStyle = '#bae6fd';
+        c.fillRect(-16, -15, 28, 11);
+        // Roues
+        [-28, 28].forEach(wx => {
+          c.fillStyle = '#000';
+          c.beginPath(); c.arc(wx, 18, 13, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#e2e8f0';
+          c.beginPath(); c.arc(wx, 18, 6, 0, Math.PI * 2); c.fill();
+        });
+      } else {
+        // AVION DE CHASSE
+        c.fillStyle = unit.accent;
+        c.strokeStyle = '#000';
+        c.lineWidth = 3;
+        // Dérive arrière
+        c.beginPath();
+        c.moveTo(-46, 0); c.lineTo(-56, -28); c.lineTo(-32, -28); c.lineTo(-22, 0);
+        c.closePath(); c.fill(); c.stroke();
+        // Fuselage supersonique
+        c.fillStyle = unit.color;
+        c.beginPath();
+        c.moveTo(-52, 4); c.lineTo(-44, -8); c.lineTo(28, -8);
+        c.lineTo(58, 2); c.lineTo(26, 10); c.lineTo(-46, 10);
+        c.closePath(); c.fill(); c.stroke();
+        // Cockpit
+        c.fillStyle = '#38bdf8';
+        c.beginPath(); c.ellipse(10, -8, 16, 7, 0, Math.PI, 0); c.fill(); c.stroke();
+        // Aile delta
+        c.fillStyle = unit.accent;
+        c.beginPath(); c.moveTo(-18, 4); c.lineTo(-30, 24); c.lineTo(14, 6); c.closePath(); c.fill(); c.stroke();
+      }
+      c.restore();
+    }
+
+    function initBattle(forcedMachineId) {
+      document.getElementById('userInterface').style.display = 'block';
+      document.getElementById('dialogueBox').style.display = 'none';
+      document.getElementById('attacksBox').replaceChildren();
+
+      playerUnit = STATE.party[STATE.activePartyIdx];
+      if (playerUnit.hp <= 0) playerUnit.hp = playerUnit.maxHp;
+
+      const reg = REGIONS[STATE.regionIdx];
+      const pool = reg.wildPool;
+      const chosenKey = forcedMachineId || pool[Math.floor(Math.random() * pool.length)];
+      enemyUnit = JSON.parse(JSON.stringify(MACHINES[chosenKey]));
+      enemyUnit.lvl += STATE.regionIdx * 3;
+      enemyUnit.maxHp += STATE.regionIdx * 20;
+      enemyUnit.hp = enemyUnit.maxHp;
+      enemyUnit.isWild = !forcedMachineId;
+
+      document.getElementById('enemyName').textContent = enemyUnit.name;
+      document.getElementById('enemyLvl').textContent = 'N.' + enemyUnit.lvl;
+      document.getElementById('playerName').textContent = playerUnit.name;
+      document.getElementById('playerLvl').textContent = 'N.' + playerUnit.lvl;
+      document.getElementById('btnCapture').disabled = !enemyUnit.isWild || STATE.balls <= 0;
+      updateBattleBars();
+
+      battleQueue = [];
+
+      playerUnit.attacks.forEach(atkName => {
+        const atk = ATTACKS[atkName];
+        const btn = document.createElement('button');
+        btn.textContent = atk.name;
+        btn.addEventListener('mouseenter', () => {
+          document.getElementById('attackType').textContent = atk.type;
+          document.getElementById('attackType').style.color = atk.color;
+        });
+        btn.addEventListener('click', () => executePlayerTurn(atk));
+        document.getElementById('attacksBox').append(btn);
+      });
+    }
+
+    function updateBattleBars() {
+      const ePct = Math.max(0, (enemyUnit.hp / enemyUnit.maxHp) * 100);
+      const pPct = Math.max(0, (playerUnit.hp / playerUnit.maxHp) * 100);
+      document.getElementById('enemyHealthBar').style.width = ePct + '%';
+      document.getElementById('playerHealthBar').style.width = pPct + '%';
+      document.getElementById('playerHpText').textContent = Math.max(0, playerUnit.hp) + ' / ' + playerUnit.maxHp + ' PV';
+    }
+
+    function executePlayerTurn(selectedAttack) {
+      const dBox = document.getElementById('dialogueBox');
+      dBox.style.display = 'block';
+      dBox.textContent = playerUnit.name + ' lance ' + selectedAttack.name + ' !';
+      SoundFX.turbo();
+
+      if (selectedAttack.anim === 'missile') {
+        projectile = { x: 280, y: 370, tx: 740, ty: 190, color: selectedAttack.color };
+      }
+
+      enemyUnit.hp -= selectedAttack.damage;
+      setTimeout(() => {
+        projectile = null;
+        SoundFX.hit();
+        enemyShakeX = 16;
+        setTimeout(() => enemyShakeX = -16, 70);
+        setTimeout(() => enemyShakeX = 0, 140);
+        updateBattleBars();
+      }, 280);
+
+      if (enemyUnit.hp <= 0) {
+        battleQueue.push(() => {
+          dBox.textContent = enemyUnit.name + ' est hors-service ! Victoire (+180 💰) !';
+          STATE.money += 180;
+          if (currentBadgeReward !== null && !STATE.badges.includes(currentBadgeReward)) {
+            STATE.badges.push(currentBadgeReward);
+            dBox.textContent = '🏅 BADGE REMPORTÉ ! Nouvelle région débloquée !';
+          }
+          SoundFX.victory();
+        });
+        battleQueue.push(() => endBattle());
+        return;
+      }
+
+      // Riposte de l'ennemi
+      const randomAtkName = enemyUnit.attacks[Math.floor(Math.random() * enemyUnit.attacks.length)];
+      const enemyAtk = ATTACKS[randomAtkName];
+
+      battleQueue.push(() => {
+        dBox.textContent = enemyUnit.name + ' riposte avec ' + enemyAtk.name + ' !';
+        SoundFX.hit();
+        playerUnit.hp -= enemyAtk.damage;
+        playerShakeX = -16;
+        setTimeout(() => playerShakeX = 16, 70);
+        setTimeout(() => playerShakeX = 0, 140);
+        updateBattleBars();
+
+        if (playerUnit.hp <= 0) {
+          battleQueue.push(() => {
+            dBox.textContent = playerUnit.name + ' est en panne ! Retour au Hangar.';
+            playerUnit.hp = playerUnit.maxHp;
+          });
+          battleQueue.push(() => endBattle());
+        }
+      });
+    }
+
+    function animateBattle() {
+      battleAnimId = window.requestAnimationFrame(animateBattle);
+
+      // Fond de combat type arène / piste d'atterrissage
+      const grad = c.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(0.55, '#bae6fd');
+      grad.addColorStop(0.55, '#4ade80');
+      grad.addColorStop(1, '#16a34a');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Piste bitumée en perspective
+      c.fillStyle = '#475569';
+      c.beginPath();
+      c.moveTo(140, 440); c.lineTo(880, 210); c.lineTo(980, 240); c.lineTo(340, 460);
+      c.closePath();
+      c.fill();
+
+      // Plateformes ovales façon Pokémon
+      c.fillStyle = 'rgba(15,23,42,0.25)';
+      c.beginPath(); c.ellipse(750, 220, 110, 28, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(270, 405, 125, 32, 0, 0, Math.PI * 2); c.fill();
+
+      // Sprites des véhicules / avions
+      if (enemyUnit && enemyUnit.hp > 0) {
+        drawMachineBattleSprite(enemyUnit, 750 + enemyShakeX, 185, true);
+      }
+      if (playerUnit && playerUnit.hp > 0) {
+        drawMachineBattleSprite(playerUnit, 270 + playerShakeX, 365, false);
+      }
+
+      // Animation missile / turbo
+      if (projectile) {
+        projectile.x += (projectile.tx - projectile.x) * 0.25;
+        projectile.y += (projectile.ty - projectile.y) * 0.25;
+        c.fillStyle = projectile.color;
+        c.beginPath();
+        c.arc(projectile.x, projectile.y, 14, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    function endBattle() {
+      const overlay = document.getElementById('overlappingDiv');
+      overlay.style.opacity = '1';
+      setTimeout(() => {
+        cancelAnimationFrame(battleAnimId);
+        document.getElementById('userInterface').style.display = 'none';
+        battle.initiated = false;
+        updateHud();
+        animate();
+        overlay.style.opacity = '0';
+      }, 250);
+    }
+
+    document.getElementById('dialogueBox').addEventListener('click', (e) => {
+      if (battleQueue.length > 0) {
+        const fn = battleQueue.shift();
+        fn();
+      } else {
+        e.currentTarget.style.display = 'none';
+      }
+    });
+
+    document.getElementById('btnCapture').addEventListener('click', () => {
+      if (!enemyUnit || !enemyUnit.isWild || STATE.balls <= 0) return;
+      STATE.balls--;
+      updateHud();
+      const dBox = document.getElementById('dialogueBox');
+      dBox.style.display = 'block';
+      const chance = Math.min(0.9, 0.45 + (1 - enemyUnit.hp / enemyUnit.maxHp) * 0.5);
+      if (Math.random() < chance) {
+        SoundFX.victory();
+        STATE.party.push(JSON.parse(JSON.stringify(enemyUnit)));
+        dBox.textContent = '🔴 CAPTURE RÉUSSIE ! ' + enemyUnit.name + ' rejoint ton Hangar !';
+        battleQueue = [() => endBattle()];
+      } else {
+        dBox.textContent = 'Raté ! ' + enemyUnit.name + ' s’est échappé de la Méca-Sphère !';
+        battleQueue = [];
+      }
+    });
+
+    document.getElementById('btnRun').addEventListener('click', () => {
+      endBattle();
+    });
+
+    /* ==========================================================================
+       8. MODALES : CARTE DES RÉGIONS & HANGAR
+       ========================================================================== */
+    function openModal(mode) {
+      const ov = document.getElementById('modalOverlay');
+      const body = document.getElementById('modalBody');
+      ov.classList.add('on');
+
+      if (mode === 'regions') {
+        document.getElementById('modalTitle').textContent = '🗺️ CHOIX DE LA RÉGION';
+        body.innerHTML = '<div class="region-grid">' + REGIONS.map((r, i) => `
+          <div class="region-card ${i === STATE.regionIdx ? 'active' : ''}" onclick="selectRegion(${i})">
+            <div style="color:#dc2626;margin-bottom:4px">${i + 1}. ${r.name}</div>
+            <div>${r.desc}</div>
+          </div>
+        `).join('') + '</div>';
+      } else {
+        document.getElementById('modalTitle').textContent = '🏎️ HANGAR & ÉQUIPE (' + STATE.party.length + ')';
+        body.innerHTML = STATE.party.map((m, idx) => `
+          <div class="region-card ${idx === STATE.activePartyIdx ? 'active' : ''}" style="margin-top:8px" onclick="selectPartyMachine(${idx})">
+            <div style="display:flex;justify-content:space-between">
+              <span>${m.category === 'VOITURE' ? '🏎️' : '✈️'} ${m.name} (N.${m.lvl})</span>
+              <span>PV: ${m.hp}/${m.maxHp}</span>
+            </div>
+            <div style="margin-top:6px;color:#475569">Attaques : ${m.attacks.join(', ')}</div>
+          </div>
+        `).join('') + `
+          <button class="mini-btn" style="margin-top:12px;width:100%;background:#bbf7d0" onclick="healAll()">
+            🔧 RÉPARER TOUT LE HANGAR (100 💰)
+          </button>`;
+      }
+    }
+
+    window.selectRegion = (idx) => {
+      document.getElementById('modalOverlay').classList.remove('on');
+      loadRegion(idx);
+    };
+
+    window.selectPartyMachine = (idx) => {
+      STATE.activePartyIdx = idx;
+      openModal('hangar');
+    };
+
+    window.healAll = () => {
+      if (STATE.money >= 100) {
+        STATE.money -= 100;
+        STATE.party.forEach(m => m.hp = m.maxHp);
+        SoundFX.victory();
+        updateHud();
+        openModal('hangar');
+      }
+    };
+
+    document.getElementById('btnRegions').onclick = () => openModal('regions');
+    document.getElementById('btnGarage').onclick = () => openModal('hangar');
+    document.getElementById('btnCloseModal').onclick = () => document.getElementById('modalOverlay').classList.remove('on');
+    document.getElementById('btnAudio').onclick = () => {
+      document.getElementById('btnAudio').textContent = SoundFX.toggle() ? '🔊' : '🔇';
+    };
+
+    /* ==========================================================================
+       9. CONTRÔLES CLAVIER (WASD / FLÈCHES / ESPACE) & TACTILE MOBILE
+       ========================================================================== */
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === ' ' || k === 'enter') {
+        e.preventDefault();
+        if (battle.initiated && document.getElementById('dialogueBox').style.display === 'block') {
+          document.getElementById('dialogueBox').click();
+        } else {
+          handleInteract();
+        }
+        return;
+      }
+      if (k === 'w' || e.key === 'ArrowUp') { keys.w.pressed = true; lastKey = 'w'; }
+      if (k === 'a' || e.key === 'ArrowLeft') { keys.a.pressed = true; lastKey = 'a'; }
+      if (k === 's' || e.key === 'ArrowDown') { keys.s.pressed = true; lastKey = 's'; }
+      if (k === 'd' || e.key === 'ArrowRight') { keys.d.pressed = true; lastKey = 'd'; }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.w.pressed = false;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.a.pressed = false;
+      if (k === 's' || e.key === 'ArrowDown') keys.s.pressed = false;
+      if (k === 'd' || e.key === 'ArrowRight') keys.d.pressed = false;
+    });
+
+    document.querySelectorAll('.dpad-btn[data-dir]').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const start = (e) => { e.preventDefault(); keys[dir].pressed = true; lastKey = dir; };
+      const end = (e) => { e.preventDefault(); keys[dir].pressed = false; };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end);
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    });
+
+    document.getElementById('touchA').onclick = () => {
+      if (battle.initiated && document.getElementById('dialogueBox').style.display === 'block') {
+        document.getElementById('dialogueBox').click();
+      } else {
+        handleInteract();
+      }
+    };
+    document.getElementById('touchB').onclick = () => openModal('regions');
+    document.getElementById('characterDialogueBox').onclick = handleInteract;
+
+    // Lancement initial
+    loadRegion(0);
+    animate();
+  </script>
 </body>
 </html>
