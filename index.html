@@ -1,295 +1,1596 @@
 <!DOCTYPE html>
-<html lang="fr"><head>
+<html lang="fr">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#38bdf8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pistons &amp; Réacteurs">
-<title>Pistons &amp; Réacteurs — Chroniques de l’Atelier</title>
+<meta name="apple-mobile-web-app-title" content="Pistons & Réacteurs">
+<title>Pistons &amp; Réacteurs — Monde Ouvert RPG</title>
 <style>
-:root{--bg:#070b14;--cd:#141f35;--bd:#223354;--c:#00e5ff;--o:#ff5500;--g:#f5b700;--ok:#00e676;--r:#ff1744;--tx:#eef4fc;--mu:#8b9ec0;--ac:var(--c);--m:ui-monospace,Consolas,monospace}
-body.auto{--ac:var(--o)}
+:root{
+  --ui-bg:rgba(255,255,255,0.96);
+  --ui-bd:#1e293b;
+  --tx:#0f172a;
+  --mu:#475569;
+  --blue:#0284c7;
+  --red:#dc2626;
+  --gold:#f59e0b;
+  --ok:#16a34a;
+  --gem:#8b5cf6;
+  --m:ui-monospace,Consolas,monospace
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
-#app{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#14213d,var(--bg) 65%);padding-top:env(safe-area-inset-top,0)}
-.hud{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;background:#0e1626ee;border-bottom:1px solid var(--bd)}
-.pi,.rs,.row{display:flex;align-items:center;gap:8px}.row{justify-content:space-between}
-.lv{background:var(--ac);color:#000;font:900 .75rem var(--m);padding:4px 7px;border-radius:6px}
-.pill{background:#090f1c;border:1px solid var(--bd);padding:4px 8px;border-radius:99px;font:.78rem var(--m)}
-.ib{background:#16223b;border:1px solid var(--bd);color:var(--tx);width:30px;height:30px;border-radius:8px;font-size:.85rem}
-.mu{color:var(--mu);font-size:.74rem}.g{color:var(--g)}.ok{color:var(--ok)}
-.vp{flex:1;overflow-y:auto;padding:12px}
-.sc{display:none}.sc.on{display:block;animation:pi .22s}@keyframes pi{from{opacity:0;transform:translateY(6px)}}
-.stage{position:relative;overflow:hidden;background:linear-gradient(#0b1324,#13203b);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:12px}
-.stage:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#00e5ff10 1px,transparent 1px),linear-gradient(#00e5ff10 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
-.stage>*{position:relative}.sh{display:flex;justify-content:space-between;align-items:center}
-.tag{font:.76rem var(--m);color:var(--ac);background:#ffffff12;padding:3px 8px;border-radius:6px}
-#vb{display:flex;justify-content:center;padding:6px 0;transition:transform .1s}#vb.bump{transform:scale(1.04)}
-.veh{width:100%;max-width:300px;height:auto;overflow:visible}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#070b14bf;border-radius:10px;padding:8px;text-align:center;font-family:var(--m)}
-.stats span{display:block;font-size:.62rem;color:var(--mu)}.stats b{font-size:.84rem}
-.bench{width:100%;padding:16px;border-radius:14px;border:2px solid var(--ac);background:linear-gradient(135deg,#ffffff0f,#ffffff05);color:var(--tx);display:flex;justify-content:space-between;align-items:center;text-align:left;margin-bottom:12px}
-.bench:active,.mv:active{transform:scale(.97)}
-.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
-.card p,.mb p{font-size:.84rem;line-height:1.45;color:#d3e0f6;margin-top:4px}
-.btn{background:var(--ac);color:#000;border:0;padding:8px 12px;border-radius:8px;font-weight:800;font-size:.8rem;white-space:nowrap}
-.btn.gold{background:var(--g)}.btn.out{background:0;border:1px solid var(--bd);color:var(--tx)}.btn:disabled{opacity:.4}
-.dg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-.dy{background:#0a101d;border:1px solid var(--bd);border-radius:8px;padding:6px 2px;text-align:center;font-size:.68rem}.dy b{display:block}
-.dy.dn{border-color:var(--ok);color:var(--ok)}.dy.td{border-color:var(--g);box-shadow:0 0 10px #f5b70040}
-.bt{background:linear-gradient(#0b1426,#162644);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:10px}
-.cb{display:flex;justify-content:space-between;align-items:center;background:#070b14bf;border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
-.hp{width:120px;height:8px;background:#1a2438;border-radius:4px;overflow:hidden;margin-top:4px}.hp i{display:block;height:100%;transition:width .3s}
-.bv{display:flex;align-items:center;height:96px}.bv>div{flex:1;min-width:0}.bv .veh{max-width:100%}
-.hit{animation:hit .3s}@keyframes hit{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.log{background:#070b14;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:.82rem;min-height:56px;margin-bottom:8px;line-height:1.35}
-.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mv{background:#121c30;border:1px solid var(--bd);color:var(--tx);padding:10px 8px;border-radius:10px;text-align:left}.mv b{display:block;font-size:.84rem}.mv span{font:.68rem var(--m);color:var(--mu)}.mv:disabled{opacity:.5}
-.nav{display:grid;grid-template-columns:repeat(6,1fr);background:#0e1626f5;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,4px)}
-.nav button{background:0;border:0;color:var(--mu);padding:8px 2px;font-size:.62rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}.nav i{font-size:1.15rem;font-style:normal}.nav .on{color:var(--ac)}
-.mo{position:fixed;inset:0;background:#04070ee8;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.mo.on{display:flex}
-.mb{background:#0e1626;border:1px solid var(--bd);border-radius:16px;max-width:440px;width:100%;padding:18px;max-height:88dvh;overflow-y:auto}.mb h2{font-size:1.15rem;margin:4px 0 8px}
-.pk{border:2px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}.pk:active{border-color:var(--ac)}
-input{width:100%;background:#080d18;border:1px solid var(--bd);color:var(--tx);padding:9px 10px;border-radius:8px;font:.85rem var(--m);user-select:text}
-#to{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#16223bf2;border:1px solid var(--ac);padding:8px 14px;border-radius:99px;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:92%;text-align:center}#to.on{opacity:1}
-.fg{position:fixed;pointer-events:none;font:900 .95rem var(--m);color:var(--g);animation:fu .8s forwards;z-index:70}@keyframes fu{to{opacity:0;transform:translateY(-44px)}}
-.wh{transform-box:fill-box;transform-origin:center;animation:sp .45s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-.road{stroke:#3a4f75;stroke-width:2;stroke-dasharray:14 10;animation:ds .4s linear infinite}@keyframes ds{to{stroke-dashoffset:24}}
-.flow{stroke:#00e5ff;stroke-width:2;stroke-dasharray:5 4;fill:none;animation:ds .5s linear infinite}
-.cld{fill:#ffffff12;animation:dr 7s linear infinite}@keyframes dr{from{transform:translateX(70px)}to{transform:translateX(-70px)}}
-.fl{transform-box:fill-box;transform-origin:right;animation:fk .12s infinite alternate}@keyframes fk{to{transform:scaleX(.8)}}
-@media(prefers-reduced-motion:reduce){.wh,.road,.flow,.cld,.fl{animation:none}}
-</style></head>
+html,body{height:100%;width:100%;overflow:hidden;background:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;touch-action:none}
+
+#gameWrap{
+  position:relative;width:100vw;height:100dvh;max-width:820px;margin:0 auto;
+  overflow:hidden;background:#38bdf8;box-shadow:0 0 60px rgba(0,0,0,.8)
+}
+#worldCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ==========================================================================
+   HUD POKÉMON-LIKE MONDE OUVERT
+   ========================================================================== */
+.hud-zone{
+  position:absolute;top:calc(env(safe-area-inset-top,8px) + 10px);left:12px;
+  display:flex;align-items:center;gap:10px;
+  background:var(--ui-bg);border:3px solid var(--ui-bd);border-radius:14px;
+  padding:6px 14px 6px 8px;box-shadow:0 4px 0 rgba(15,23,42,.28);z-index:10
+}
+.emblem{
+  width:34px;height:34px;border-radius:50%;border:2.5px solid #0f172a;
+  background:linear-gradient(180deg,#ef4444 0%,#ef4444 46%,#0f172a 46%,#0f172a 54%,#ffffff 54%,#ffffff 100%);
+  display:grid;place-items:center;flex-shrink:0
+}
+.emblem::after{content:'';width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid #0f172a}
+.zone-title{font-weight:900;font-size:.96rem;color:var(--tx);line-height:1.1}
+.zone-sub{font-size:.72rem;color:var(--mu);font-weight:700}
+
+/* RESSOURCES & RACCOURCIS */
+.res-strip{
+  position:absolute;top:calc(env(safe-area-inset-top,8px) + 64px);left:12px;
+  display:flex;flex-wrap:wrap;gap:5px;max-width:65%;z-index:10
+}
+.res-badge{
+  background:rgba(15,23,42,.84);backdrop-filter:blur(4px);color:#fff;
+  border:1.5px solid rgba(255,255,255,.65);
+  padding:4px 8px;border-radius:99px;font:800 .7rem var(--m);cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.25)
+}
+.res-badge.gem{border-color:#c4b5fd;color:#ede9fe}
+
+/* ÉQUIPE DE 3 VÉHICULES / AVIONS À GAUCHE */
+.party-col{
+  position:absolute;left:12px;top:45%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:7px;z-index:10
+}
+.party-slot{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(15,23,42,.84);backdrop-filter:blur(4px);
+  border:2.5px solid rgba(255,255,255,.8);border-radius:12px;
+  padding:5px 9px 5px 6px;color:#fff;cursor:pointer;
+  transition:transform .12s,border-color .15s;box-shadow:0 4px 10px rgba(0,0,0,.28)
+}
+.party-slot.active{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.6);transform:scale(1.05)}
+.party-slot.ko{opacity:.5;border-color:#ef4444}
+.slot-icon{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:1.05rem;border:1.5px solid rgba(255,255,255,.4)}
+.slot-lvl{font:900 .74rem var(--m);margin-bottom:2px;display:flex;justify-content:space-between;gap:5px}
+.slot-hp{width:56px;height:5px;background:#334155;border-radius:99px;overflow:hidden}
+.slot-hp i{display:block;height:100%;background:#22c55e;transition:width .25s}
+.slot-xp{width:56px;height:3px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:2px}
+.slot-xp i{display:block;height:100%;background:#38bdf8;transition:width .25s}
+
+/* HORLOGE & MINIMAP EN HAUT À DROITE */
+.top-right{
+  position:absolute;top:calc(env(safe-area-inset-top,8px) + 10px);right:12px;
+  display:flex;flex-direction:column;align-items:flex-end;gap:7px;z-index:10
+}
+.clock-box{
+  background:rgba(15,23,42,.86);backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.75);
+  border-radius:12px;padding:5px 10px;color:#fff;font:800 .74rem var(--m);
+  text-align:right;box-shadow:0 4px 10px rgba(0,0,0,.25)
+}
+.minimap-wrap{
+  width:86px;height:86px;border-radius:50%;
+  border:3px solid #fff;box-shadow:0 5px 16px rgba(0,0,0,.38);
+  overflow:hidden;background:#0ea5e9;cursor:pointer
+}
+#minimapCanvas{width:100%;height:100%;display:block}
+
+/* BOUTON SORTIR DU VÉHICULE / ENTRER DANS MA MAISON */
+.mode-dock{
+  position:absolute;right:12px;top:45%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:7px;z-index:12
+}
+.dock-btn{
+  background:rgba(255,255,255,.94);border:2.5px solid var(--ui-bd);border-radius:12px;
+  padding:7px 10px;font-weight:900;font-size:.74rem;color:var(--tx);
+  box-shadow:0 4px 0 rgba(15,23,42,.25);cursor:pointer;display:flex;align-items:center;gap:6px
+}
+.dock-btn:active{transform:translateY(2px);box-shadow:none}
+.dock-btn.highlight{background:#fef08a;border-color:#ca8a04;animation:pulseBtn .9s infinite alternate}
+@keyframes pulseBtn{to{transform:scale(1.06)}}
+
+/* BOÎTE DE DIALOGUE POKÉMON + TOUCHES A / X / B / Y */
+.dialog-box{
+  position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,10px) + 12px);
+  display:flex;align-items:stretch;gap:9px;z-index:15
+}
+.dialog-panel{
+  flex:1;background:var(--ui-bg);border:3px solid var(--ui-bd);border-radius:16px;
+  padding:11px 14px;box-shadow:0 6px 0 rgba(15,23,42,.32);position:relative;
+  display:flex;flex-direction:column;justify-content:center;min-height:84px;cursor:pointer
+}
+.dialog-speaker{font:900 .7rem var(--m);color:#0284c7;text-transform:uppercase;margin-bottom:2px}
+.dialog-text{font-size:.88rem;font-weight:700;color:var(--tx);line-height:1.34}
+.dialog-arrow{
+  position:absolute;right:12px;bottom:8px;color:#dc2626;font-size:.85rem;
+  animation:bounce .55s infinite alternate
+}
+@keyframes bounce{to{transform:translateY(4px)}}
+
+.pad-col{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:rgba(15,23,42,.86);backdrop-filter:blur(4px);
+  border:2px solid rgba(255,255,255,.7);border-radius:16px;padding:8px;
+  box-shadow:0 6px 14px rgba(0,0,0,.3)
+}
+.pad-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  padding:5px 7px;color:#fff;font-weight:800;font-size:.66rem;cursor:pointer
+}
+.pad-btn:active{transform:scale(.92)}
+.pad-btn.talk-ready{background:#16a34a;border-color:#86efac;animation:pulseBtn .7s infinite alternate}
+.key-cap{
+  width:22px;height:22px;border-radius:50%;background:#f8fafc;color:#0f172a;
+  font:900 .72rem var(--m);display:grid;place-items:center
+}
+.key-cap.a{background:#4ade80;color:#0f172a}
+.key-cap.x{background:#38bdf8;color:#0f172a}
+.key-cap.b{background:#f87171;color:#fff}
+.key-cap.y{background:#facc15;color:#0f172a}
+
+/* ==========================================================================
+   ÉCRAN DE COMBAT POKÉMON
+   ========================================================================== */
+#battleOverlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,#38bdf8 0%,#bae6fd 46%,#86efac 46%,#22c55e 100%);
+  display:none;flex-direction:column;justify-content:space-between;padding:14px;z-index:30
+}
+#battleOverlay.on{display:flex;animation:flashBattle .35s ease}
+@keyframes flashBattle{0%{filter:brightness(3) contrast(1.5)}50%{filter:invert(1)}100%{filter:none}}
+
+.b-card{
+  background:var(--ui-bg);border:3px solid var(--ui-bd);border-radius:14px;
+  padding:8px 12px;width:240px;box-shadow:0 5px 0 rgba(15,23,42,.28)
+}
+.b-hp{width:100%;height:9px;background:#cbd5e1;border-radius:99px;overflow:hidden;margin-top:4px}
+.b-hp i{display:block;height:100%;background:#16a34a;transition:width .3s}
+.b-stage{flex:1;display:flex;align-items:center;justify-content:space-around;position:relative}
+.b-platform{
+  width:130px;height:34px;background:rgba(15,23,42,.22);border-radius:50%;
+  position:absolute;bottom:14px;z-index:1
+}
+.shake{animation:shake .32s}@keyframes shake{20%{transform:translateX(-9px)}60%{transform:translateX(9px)}}
+.b-moves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.b-move{
+  background:#fff;border:2.5px solid var(--ui-bd);border-radius:12px;padding:9px 10px;
+  text-align:left;font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 3px 0 rgba(15,23,42,.22)
+}
+.b-move:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.b-move:disabled{opacity:.45}
+.b-move span{display:block;font:.68rem var(--m);color:var(--mu);margin-top:2px}
+.b-actions-bar{display:flex;gap:8px;margin-top:8px}
+.b-sub-btn{
+  flex:1;padding:8px;border-radius:10px;border:2.5px solid var(--ui-bd);
+  background:#fef3c7;font-weight:900;font-size:.78rem;cursor:pointer;box-shadow:0 3px 0 rgba(15,23,42,.2)
+}
+.b-sub-btn:disabled{opacity:.4}
+
+/* ==========================================================================
+   MODALES POKÉNAV (VILLES, CUSTOM, MAISON, MISSIONS, BOUTIQUE/DON, SOCIAL)
+   ========================================================================== */
+.modal{
+  position:absolute;inset:0;background:rgba(15,23,42,.76);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:12px;z-index:40
+}
+.modal.on{display:flex}
+.modal-box{
+  background:#fff;border:3px solid var(--ui-bd);border-radius:18px;
+  width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;padding:15px;
+  box-shadow:0 14px 35px rgba(0,0,0,.4)
+}
+.m-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0}
+.m-tab{padding:7px 2px;border-radius:9px;border:2px solid #cbd5e1;background:#f1f5f9;font-weight:800;font-size:.68rem;cursor:pointer;text-align:center}
+.m-tab.on{background:#0284c7;color:#fff;border-color:#0284c7}
+.item-card{border:2px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc}
+.btn-act{background:#0284c7;color:#fff;border:none;padding:8px 11px;border-radius:9px;font-weight:800;font-size:.75rem;cursor:pointer;white-space:nowrap}
+.btn-act.gold{background:#f59e0b}
+.btn-act.ok{background:#16a34a}
+.btn-act.gem{background:#7c3aed}
+.btn-act.red{background:#dc2626}
+.btn-act:disabled{opacity:.4;cursor:not-allowed}
+input,select{width:100%;padding:8px 10px;border:2px solid #cbd5e1;border-radius:10px;font:.84rem var(--m);margin:4px 0;background:#fff}
+.apple-pay-btn{
+  background:#000;color:#fff;border:none;border-radius:10px;padding:9px 14px;
+  font-weight:800;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px
+}
+</style>
+</head>
 <body>
-<div id="app">
-<header class="hud">
- <div class="pi"><b class="lv" id="lv">NV.1</b><div><div id="hn" style="font-weight:700;font-size:.9rem">Pilote</div><div class="mu" id="hc"></div></div></div>
- <div class="rs"><span class="pill">💰 <b id="cr"></b></span><span class="pill">🔬 <b id="sc"></b></span><button class="ib" id="mt">🔊</button><button class="ib" id="fs">⛶</button></div>
-</header>
-<main class="vp">
-<section class="sc on" id="t-h">
- <div class="stage"><div class="sh"><div><b id="mn"></b><div class="mu" id="ms"></div></div><span class="tag" id="mv"></span></div>
- <div id="vb"></div>
- <div class="stats"><div><span>Puissance</span><b id="s1"></b></div><div><span>Aéro</span><b id="s2"></b></div><div><span>Intégrité</span><b id="s3"></b></div><div><span>Technique</span><b id="s4"></b></div></div></div>
- <button class="bench" id="bn"><div><b>⚡ Lancer un test au banc</b><div class="mu" id="bs"></div></div><span style="font-size:1.4rem">▶</span></button>
- <div class="card"><div class="row"><div><b>📅 Prime quotidienne</b><div class="mu" id="ds"></div></div><button class="btn gold" id="dc">Récupérer</button></div><div class="dg" id="dg"></div></div>
- <div class="card"><div class="row"><div><b>👷 Techniciens (niv. <span id="tl"></span>)</b><div class="mu">+<span id="tr"></span> 💰/s, même hors ligne (2 h max)</div></div><button class="btn out" id="hb"></button></div></div>
-</section>
-<section class="sc" id="t-p"><h2 style="font-size:1.1rem">Pièces et brevets</h2><div class="mu" style="margin-bottom:10px">Touche 📘 pour étudier une pièce.</div><div id="pl"></div></section>
-<section class="sc" id="t-s">
- <div class="card" style="border-color:var(--g)"><div class="mu g">Campagne principale</div><h2 id="stt" style="font-size:1.1rem;margin:4px 0"></h2><p id="sn"></p><div id="sr" class="mu" style="margin:8px 0"></div><button class="btn gold" style="width:100%" id="sb"></button></div>
- <h3 style="font-size:.95rem;margin:14px 0 8px">Journal de progression</h3><div id="sl"></div>
-</section>
-<section class="sc" id="t-a">
- <div id="lb"></div>
- <div id="bv" style="display:none"><div class="bt">
-  <div class="cb"><div><b id="en"></b><div class="mu" id="es"></div></div><div style="text-align:right"><div class="mu" id="et"></div><div class="hp"><i id="eb"></i></div></div></div>
-  <div class="bv"><div id="bvP"></div><div id="bvE"></div></div>
-  <div class="cb"><div><b id="pn"></b><div class="mu" id="ps"></div></div><div style="text-align:right"><div class="mu" id="pt"></div><div class="hp"><i id="pb"></i></div></div></div></div>
-  <div class="log" id="lg"></div><div class="mg" id="mg"></div><button class="btn out" style="width:100%;margin-top:8px" id="fb">Abandonner le duel</button></div>
-</section>
-<section class="sc" id="t-f">
- <div class="card"><h2 style="font-size:1.05rem">👥 Amis</h2><p style="margin-bottom:10px">Envoie ton code pilote à un ami, ou colle le sien pour suivre sa progression et le défier.</p>
- <div class="row" style="margin-bottom:12px"><input id="mc" readonly><button class="btn" id="cc">Copier</button></div>
- <div class="row"><input id="fi" placeholder="Colle un code PR-…"><button class="btn gold" id="fa">Ajouter</button></div></div>
- <div id="fl"></div>
-</section>
-<section class="sc" id="t-q"><div class="card"><h2 style="font-size:1.05rem">🧠 Culture auto &amp; aéro</h2><div class="mu" id="qs"></div><p id="qq" style="font-size:.95rem;margin:10px 0 4px"></p><div id="qo"></div></div></section>
-</main>
-<nav class="nav">
- <button class="on" data-t="h"><i>🏭</i>Atelier</button><button data-t="p"><i>⚙️</i>Pièces</button><button data-t="s"><i>📖</i>Histoire</button><button data-t="a"><i>⚔️</i>Arène</button><button data-t="f"><i>👥</i>Amis</button><button data-t="q"><i>🧠</i>Culture</button>
-</nav>
+
+<div id="gameWrap">
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- PANNEAU DE ZONE (HAUT GAUCHE) -->
+  <div class="hud-zone">
+    <div class="emblem"></div>
+    <div>
+      <div class="zone-title" id="zoneTitle">Route 1</div>
+      <div class="zone-sub" id="zoneSub">Cap vers Bourg-Piston</div>
+    </div>
+  </div>
+
+  <!-- RESSOURCES & BOUTONS RAPIDES -->
+  <div class="res-strip">
+    <div class="res-badge">💰 <span id="resMoney">400</span></div>
+    <div class="res-badge gem" id="btnOpenGemShop">💎 <span id="resGems">20</span></div>
+    <div class="res-badge">🔴 <span id="resBalls">5</span></div>
+    <div class="res-badge">🏅 <span id="resBadges">0</span>/12</div>
+    <div class="res-badge" id="btnSound">🔊</div>
+    <div class="res-badge" id="btnFullscreen">⛶</div>
+  </div>
+
+  <!-- ÉQUIPE DE 3 VÉHICULES / AVIONS (GAUCHE) -->
+  <div class="party-col" id="partyCol"></div>
+
+  <!-- HORLOGE & MINIMAP CIRCULAIRE (HAUT DROITE) -->
+  <div class="top-right">
+    <div class="clock-box">
+      <div><span id="hudWeather">☀️</span> <span id="hudClock">10:24</span></div>
+      <div style="color:#fde047">Jour <span id="hudDay">1</span></div>
+    </div>
+    <div class="minimap-wrap" id="btnMinimap" title="Carte du Monde">
+      <canvas id="minimapCanvas" width="86" height="86"></canvas>
+    </div>
+  </div>
+
+  <!-- ACTIONS MONDE OUVERT (SORTIR DU VÉHICULE / MAISON / CUSTOM) -->
+  <div class="mode-dock">
+    <button class="dock-btn" id="btnToggleWalk">🚶 Sortir</button>
+    <button class="dock-btn" id="btnGoHome">🏠 Ma Villa</button>
+    <button class="dock-btn" id="btnQuickCustom">🎨 Custom</button>
+    <button class="dock-btn" id="btnQuickQuests">📦 Quêtes</button>
+  </div>
+
+  <!-- BOÎTE DE DIALOGUE POKÉMON + TOUCHES A / X / B / Y -->
+  <div class="dialog-box">
+    <div class="dialog-panel" id="dialogPanel">
+      <div class="dialog-speaker" id="dialogSpeaker">GPS Aventure</div>
+      <div class="dialog-text" id="dialogText">Une nouvelle Route s'offre à vous... !</div>
+      <div class="dialog-arrow">▼</div>
+    </div>
+    <div class="pad-col">
+      <button class="pad-btn" id="btnTalk"><span class="key-cap a">A</span>Parler</button>
+      <button class="pad-btn" id="btnAccel"><span class="key-cap x">X</span>Avancer</button>
+      <button class="pad-btn" id="btnBrake"><span class="key-cap b">B</span>Reculer</button>
+      <button class="pad-btn" id="btnMenu"><span class="key-cap y">Y</span>PokéNav</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DE COMBAT POKÉMON -->
+  <div id="battleOverlay">
+    <div style="display:flex;justify-content:flex-end">
+      <div class="b-card">
+        <div style="display:flex;justify-content:space-between;font-weight:900;font-size:.86rem">
+          <span id="bEnemyName">Rival</span>
+          <span id="bEnemyLvl" style="font-family:var(--m)">N.5</span>
+        </div>
+        <div style="font-size:.7rem;color:var(--mu)" id="bEnemySpec">Type Puissance</div>
+        <div class="b-hp"><i id="bEnemyHpBar" style="width:100%"></i></div>
+      </div>
+    </div>
+
+    <div class="b-stage">
+      <div style="position:relative;display:grid;place-items:center" id="bPlayerWrap">
+        <div id="bPlayerSprite" style="z-index:2"></div>
+        <div class="b-platform"></div>
+      </div>
+      <div style="position:relative;display:grid;place-items:center" id="bEnemyWrap">
+        <div id="bEnemySprite" style="z-index:2"></div>
+        <div class="b-platform"></div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:flex-start;margin-bottom:8px">
+        <div class="b-card">
+          <div style="display:flex;justify-content:space-between;font-weight:900;font-size:.86rem">
+            <span id="bPlayerName">Bolide</span>
+            <span id="bPlayerLvl" style="font-family:var(--m)">N.5</span>
+          </div>
+          <div style="font-size:.7rem;color:var(--mu)" id="bPlayerHpTxt">100 / 100 PV</div>
+          <div class="b-hp"><i id="bPlayerHpBar" style="width:100%"></i></div>
+        </div>
+      </div>
+
+      <div class="dialog-panel" style="min-height:56px;cursor:default">
+        <div class="dialog-text" id="bLog" style="font-size:.84rem">Un adversaire vous barre la route !</div>
+      </div>
+      <div class="b-moves" id="bMoves"></div>
+      <div class="b-actions-bar">
+        <button class="b-sub-btn" id="btnThrowBall">🔴 Méca-Sphère (<span id="bBallCount">5</span>)</button>
+        <button class="b-sub-btn" style="background:#fee2e2" id="btnFlee">🏃 Fuir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE POKÉNAV (8 ONGLETS COMPLETS) -->
+  <div class="modal" id="menuModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="font-size:1.06rem">📱 PokéNav Monde Ouvert</h2>
+        <button class="btn-act" style="background:#475569" id="btnCloseMenu">Fermer</button>
+      </div>
+      <div class="m-tabs">
+        <button class="m-tab on" data-mtab="map">🗺️ 12 Villes</button>
+        <button class="m-tab" data-mtab="custom">🎨 Custom</button>
+        <button class="m-tab" data-mtab="home">🏠 Villa</button>
+        <button class="m-tab" data-mtab="quests">📦 Quêtes</button>
+        <button class="m-tab" data-mtab="shop">🏪 Garage</button>
+        <button class="m-tab" data-mtab="gems">💎 Soutien</button>
+        <button class="m-tab" data-mtab="refer">🎁 Parrain</button>
+        <button class="m-tab" data-mtab="social">💾 Compte</button>
+      </div>
+      <div id="menuContent"></div>
+    </div>
+  </div>
+
+  <!-- MODALE STARTER -->
+  <div class="modal on" id="starterModal">
+    <div class="modal-box">
+      <div style="font-size:.74rem;font-weight:900;color:#d97706">LABORATOIRE DU PROF. KÁRMÁN</div>
+      <h2 style="font-size:1.18rem;margin:4px 0 8px">Bienvenue dans le Monde Ouvert !</h2>
+      <p style="font-size:.83rem;color:#334155;line-height:1.4">
+        « Explore 12 régions, descends de ton véhicule pour marcher, agrandis ta Villa, livre des colis entre les villes, personnalise tes bolides et décroche les 12 Badges ! »
+      </p>
+      <input id="pilotInput" placeholder="Ton nom de dresseur / pilote" maxlength="15">
+      <div class="item-card" style="cursor:pointer;border-color:#dc2626" id="pickCar">
+        <div>
+          <strong style="color:#dc2626">🚗 Carrière Automobile — Tacot Rouillé (N.3)</strong>
+          <div style="font-size:.74rem;color:#475569">12 régions : Bourg-Piston, Spa, Nürburgring, Monaco, Stelvio, Tokyo...</div>
+        </div>
+        <span style="font-size:1.4rem">▶</span>
+      </div>
+      <div class="item-card" style="cursor:pointer;border-color:#0284c7" id="pickPlane">
+        <div>
+          <strong style="color:#0284c7">🛩️ Carrière Aéronautique — Coucou à Hélice (N.3)</strong>
+          <div style="font-size:.74rem;color:#475569">12 secteurs : Base Edwards, Zone 51, Stratosphère, Pôle Nord, Orbita...</div>
+        </div>
+        <span style="font-size:1.4rem">▶</span>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="mo" id="sm"><div class="mb">
- <div class="mu g">Laboratoire du Professeur Kármán</div><h2>Choisis ta branche</h2>
- <p>« Bienvenue, jeune ingénieur ! Pour gagner le Grand Prix, tu vas construire ta machine pièce par pièce. Quelle voie choisis-tu ? »</p>
- <input id="nm" placeholder="Ton nom de pilote" maxlength="16" style="margin-top:8px">
- <div class="pk" id="pa"><b style="color:var(--o)">🏎️ Hypercar GT-01</b><div class="mu">De 200 à 410 km/h, jusqu’à ~1 000 ch. Appui aérodynamique, freinages tardifs, hybride.</div></div>
- <div class="pk" id="pf"><b style="color:var(--c)">✈️ Intercepteur XF-01 Arrow</b><div class="mu">De Mach 0,85 à Mach 1,95. Portance, postcombustion, poussée vectorielle.</div></div>
-</div></div>
-<div class="mo" id="mo"><div class="mb" id="mb"></div></div>
-<div id="to"></div>
-
 <script>
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TN={P:'Puissance',A:'Aéro',T:'Technique',D:'Défense',N:'Neutre'},EF={P:'T',T:'A',A:'P'};
-const eff=(t,e)=>EF[t]==e?1.5:EF[e]==t?.7:1;
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
-/* Pièces : b = [puissance, aéro, PV, tech], v = gain de vitesse (km/h ou Mach), m = [capacité, type, puissance] */
-const P={auto:[
-{id:'a1',n:'Pneus semi-slicks',c:80,s:8,b:[8,6,12,5],v:20,m:['Adhérence latérale','T',24],w:'Des pneus à gomme tendre et bande de roulement presque lisse, qui chauffent vers 90 °C pour devenir collants.',y:'Plus de surface en contact avec la route : la voiture encaisse plus de 2 G en virage et transmet toute la puissance au sol.'},
-{id:'a2',n:'Turbo twin-scroll',c:180,s:20,b:[110,0,15,8],v:35,m:['Overboost','P',34],w:'Une turbine entraînée par les gaz d’échappement, qui comprime l’air envoyé dans le moteur.',y:'Plus d’air permet de brûler plus de carburant : beaucoup plus de puissance sans agrandir le moteur.'},
-{id:'a3',n:'Fond plat et diffuseur',c:340,s:40,b:[0,30,20,12],v:30,m:['Effet de sol','A',42],w:'Un dessous de caisse lisse qui s’évase vers l’arrière de la voiture.',y:'L’air accéléré sous la voiture perd en pression (effet Venturi) : la voiture est aspirée vers la route sans trop de traînée.'},
-{id:'a4',n:'Freins carbone-céramique',c:550,s:65,b:[10,8,40,18],v:25,m:['Freinage tardif','D',30],w:'Des disques en fibres de carbone et céramique, pincés par des étriers à 6 pistons.',y:'Ils gardent leur efficacité jusqu’à ~1 000 °C, là où l’acier perd ses moyens vers 600 °C : on freine plus tard et plus fort.'},
-{id:'a5',n:'Hybride MGU-K',c:850,s:105,b:[200,8,30,26],v:40,m:['Déploiement électrique','P',56],w:'Un moteur-générateur qui récupère l’énergie au freinage et la stocke dans une batterie.',y:'Le couple électrique est immédiat dès 0 tr/min : il comble les trous du moteur thermique en sortie de virage.'},
-{id:'a6',n:'Aileron actif (DRS)',c:1250,s:150,b:[40,45,35,32],v:60,m:['Ouverture DRS','A',74],w:'Un aileron arrière motorisé dont l’angle change selon la vitesse et le virage.',y:'Appui maximal en courbe, puis aileron aplati en ligne droite : environ 20 % de traînée en moins pour viser 410 km/h.'}],
-aero:[
-{id:'f1',n:'Aile supercritique',c:80,s:8,b:[8,16,12,6],v:.1,m:['Portance laminée','A',24],w:'Une aile à dessus aplati et bord d’attaque arrondi, conçue pour retarder les ondes de choc.',y:'Elle réduit la traînée près de Mach 0,85 : l’avion vole plus vite en consommant moins.'},
-{id:'f2',n:'Calculateur FADEC',c:180,s:20,b:[40,6,15,16],v:.1,m:['Injection optimisée','T',34],w:'Full Authority Digital Engine Control : un calculateur redondant qui pilote seul le moteur.',y:'Il dose le carburant et évite pompage et surchauffe en altitude, là où l’air se raréfie.'},
-{id:'f3',n:'Radar AESA',c:340,s:40,b:[10,6,20,34],v:.05,m:['Verrouillage multi-cibles','T',44],w:'Une antenne faite de milliers de petits émetteurs-récepteurs qui orientent le faisceau sans pièce mobile.',y:'Elle suit plusieurs cibles à la fois à plus de 100 km et résiste mieux au brouillage.'},
-{id:'f4',n:'Cellule titane et carbone',c:550,s:65,b:[15,18,50,20],v:.2,m:['Virage à 9 G','D',30],w:'Une structure en alliage de titane (zones chaudes) et en fibre de carbone.',y:'À Mach 2 la peau dépasse 120 °C : le titane encaisse la chaleur et le carbone allège l’avion.'},
-{id:'f5',n:'Postcombustion',c:850,s:105,b:[150,10,25,22],v:.35,m:['Allumage postcombustion','P',56],w:'Un étage après la turbine où l’on injecte du kérosène dans des gaz encore riches en oxygène.',y:'La poussée grimpe d’environ 50 % : indispensable pour passer Mach 1 et grimper vite.'},
-{id:'f6',n:'Tuyères vectorielles',c:1250,s:150,b:[80,40,35,36],v:.3,m:['Manœuvre Cobra','A',74],w:'Des tuyères orientables qui dévient le jet de ±20°.',y:'Elles gardent l’avion pilotable à très forte incidence, là où les gouvernes n’ont presque plus d’air.'}]};
+/* ============================================================================
+   1. 12 ZONES / RÉGIONS POUR AUTO & AÉRO + PNJ INTERACTIFS (TOUCHE A)
+   ============================================================================ */
+const ZONES_DATA = {
+  auto: [
+    {id:0, name:'Route 1 — Prairies', city:'Bourg-Piston', ground:'#4ade80', road:'#64748b', gym:'Champion Léo (Badge Piston)', gymLvl:6,
+     npcs:[
+       {at:280, name:'Mécanicien Sam', role:'Mécano', msg:'« Salut ! Approche-toi des habitants et appuie sur A (Parler). Tiens, 120 💰 et 2 Méca-Sphères ! »', reward:120, balls:2},
+       {at:720, name:'Rivale Clara', role:'Dresseuse', msg:'« Tu vas à Bourg-Piston ? Montre-moi ce que ton vieux tacot sait faire ! »', battle:{name:'Rivale Clara', lvl:5, type:'A', hp:90, atk:17, color:'#2563eb'}}
+     ]},
+    {id:1, name:'Route 2 — Ardennes', city:'Spa-Francorchamps', ground:'#22c55e', road:'#475569', gym:'Championne Elena (Badge Raidillon)', gymLvl:11,
+     npcs:[
+       {at:350, name:'Postier Julien', role:'Coursier', msg:'« J’ai un colis urgent pour Spa-Francorchamps ! Regarde l’onglet Quêtes (📦) pour gagner une belle prime. »', reward:160},
+       {at:820, name:'Pilote Vance', role:'Rival', msg:'« L’Eau Rouge ne pardonne aucune erreur ! En garde ! »', battle:{name:'Pilote Vance', lvl:10, type:'P', hp:130, atk:24, color:'#eab308'}}
+     ]},
+    {id:2, name:'Route 3 — Forêt Eifel', city:'Nürburg-Cité', ground:'#16a34a', road:'#334155', gym:'Champion Kaito (Badge Enfer Vert)', gymLvl:16,
+     npcs:[
+       {at:420, name:'Architecte Hugo', role:'Bâtisseur', msg:'« Tu peux agrandir ta Villa (🏠) avec les crédits gagnés en livraison ! »', reward:210},
+       {at:880, name:'As Sora', role:'Rival', msg:'« Mes pneus semi-slicks sont à température idéale ! »', battle:{name:'As Sora', lvl:15, type:'T', hp:175, atk:32, color:'#1e293b'}}
+     ]},
+    {id:3, name:'Route 4 — Côte d’Azur', city:'Port-Monaco', ground:'#34d399', road:'#475569', gym:'Duchesse Camille (Badge Corniche)', gymLvl:21,
+     npcs:[{at:500, name:'Collectionneur Enzo', role:'Mécène', msg:'« Quelle vue sur la mer ! Prends ces 280 💰 pour customiser ta carrosserie. »', reward:280}]},
+    {id:4, name:'Route 5 — Col du Stelvio', city:'Alpe-Apex', ground:'#86efac', road:'#334155', gym:'Montagnard Marco (Badge 48 Épingles)', gymLvl:26,
+     npcs:[{at:620, name:'Pilote Alpine', role:'Rivale', msg:'« Mes freins carbone-céramique chauffent à blanc ! »', battle:{name:'Pilote Alpine', lvl:25, type:'T', hp:230, atk:44, color:'#0284c7'}}]},
+    {id:5, name:'Route 6 — Désert Mojave', city:'Oasis-Torque', ground:'#fde047', road:'#78350f', gym:'Shérif Wyatt (Badge Canyon)', gymLvl:31,
+     npcs:[{at:460, name:'Nomade Rex', role:'Voyageur', msg:'« Ici les lignes droites s’étendent à perte de vue ! »', reward:360}]},
+    {id:6, name:'Route 7 — Baie de Tokyo', city:'Néo-Shibuya', ground:'#4ade80', road:'#1e293b', gym:'Maître Drift Kenji (Badge Touge)', gymLvl:36,
+     npcs:[{at:750, name:'Reine du Drift', role:'Rivale', msg:'« Nos néons illuminent la nuit de Tokyo ! »', battle:{name:'Reine du Drift', lvl:35, type:'A', hp:290, atk:56, color:'#ec4899'}}]},
+    {id:7, name:'Route 8 — Temple Monza', city:'Monza-Parabolica', ground:'#22c55e', road:'#334155', gym:'Ingénieur Luca (Badge Vitesse)', gymLvl:41,
+     npcs:[{at:520, name:'Tifoso Matteo', role:'Passionné', msg:'« À Monza, seule la vitesse de pointe compte ! »', reward:450}]},
+    {id:8, name:'Route 9 — Archipel Solaire', city:'Atoll-Hybride', ground:'#bef264', road:'#475569', gym:'Capitaine Solène (Badge Énergie)', gymLvl:46,
+     npcs:[{at:680, name:'Éco-Pilote', role:'Rival', msg:'« Mon système hybride MGU-K récupère chaque watt ! »', battle:{name:'Éco-Pilote', lvl:45, type:'P', hp:350, atk:68, color:'#10b981'}}]},
+    {id:9, name:'Route 10 — Vallée Volcan', city:'Caldera-GT', ground:'#fdba74', road:'#292524', gym:'Forgeron Vulcan (Badge Titane)', gymLvl:52,
+     npcs:[{at:550, name:'Chasseur de Primes', role:'Aventurier', msg:'« Les bolides les plus rares rôdent près du volcan. »', reward:600, balls:2}]},
+    {id:10, name:'Route 11 — Glacier Nord', city:'Fjord-Turbo', ground:'#e0f2fe', road:'#334155', gym:'Commandante Freya (Badge Glace)', gymLvl:58,
+     npcs:[{at:780, name:'As Nordique', role:'Rival', msg:'« Transmission intégrale verrouillée ! »', battle:{name:'As Nordique', lvl:57, type:'T', hp:420, atk:82, color:'#38bdf8'}}]},
+    {id:11, name:'Route 12 — Route Victoire', city:'Palais de la Ligue Mondiale', ground:'#15803d', road:'#0f172a', gym:'Maître Prof. Kármán (Trophée Suprême)', gymLvl:65,
+     npcs:[{at:600, name:'Héraut de la Ligue', role:'Gardien', msg:'« Tu as traversé 12 régions ! Le Professeur Kármán t’attend dans le grand dôme ! »', reward:1000}]}
+  ],
+  aero: [
+    {id:0, name:'Couloir 1 — Désert', city:'Base Edwards', ground:'#fde047', road:'#d97706', gym:'Cmdt. Chuck (Badge Mach 1)', gymLvl:6,
+     npcs:[
+       {at:280, name:'Contrôleur Tour', role:'Tour', msg:'« Approche-toi et appuie sur A (Parler). Voici 120 💰 et 2 Aéro-Sphères ! »', reward:120, balls:2},
+       {at:720, name:'Cadet Tom', role:'Pilote', msg:'« Mon biréacteur va te distancer ! »', battle:{name:'Cadet Tom', lvl:5, type:'A', hp:90, atk:17, color:'#0284c7'}}
+     ]},
+    {id:1, name:'Couloir 2 — Nevada', city:'Zone 51 (Groom Lake)', ground:'#f59e0b', road:'#b45309', gym:'Directrice Nova (Badge Furtif)', gymLvl:11,
+     npcs:[
+       {at:360, name:'Radariste Aria', role:'Ingénieure', msg:'« Des prototypes furtifs survolent la Zone 51 ! »', reward:160},
+       {at:820, name:'Pilote Fantôme', role:'Rival', msg:'« Identification par duel aérien ! »', battle:{name:'Pilote Fantôme', lvl:10, type:'T', hp:130, atk:24, color:'#334155'}}
+     ]},
+    {id:2, name:'Couloir 3 — Grand Canyon', city:'Red-Rock Airbase', ground:'#fb923c', road:'#9a3412', gym:'As Maverick (Badge Canyon)', gymLvl:16,
+     npcs:[{at:500, name:'Mécanicien Boomer', role:'Mécano', msg:'« Voler bas dans le canyon exige une portance parfaite ! »', reward:220}]},
+    {id:3, name:'Couloir 4 — Pacifique', city:'Porte-Avions Midway', ground:'#38bdf8', road:'#1e3a8a', gym:'Amiral Stern (Badge Appontage)', gymLvl:21,
+     npcs:[{at:700, name:'Pilote Aéronaval', role:'Rival', msg:'« Catapultage terminé ! »', battle:{name:'Pilote Aéronaval', lvl:20, type:'P', hp:180, atk:34, color:'#1d4ed8'}}]},
+    {id:4, name:'Couloir 5 — Alpes', city:'Aérodrome Courchevel', ground:'#e0f2fe', road:'#475569', gym:'Capitaine Soren (Badge Altitude)', gymLvl:26,
+     npcs:[{at:480, name:'Guide Alpin', role:'Habitante', msg:'« L’air raréfié demande un compresseur haute altitude. »', reward:300}]},
+    {id:5, name:'Couloir 6 — Sahara', city:'Base Tamanrasset', ground:'#fcd34d', road:'#92400e', gym:'Commandant Tariq (Badge Sirocco)', gymLvl:31,
+     npcs:[{at:740, name:'Faucon des Sables', role:'Rival', msg:'« Gare aux tempêtes de sable ! »', battle:{name:'Faucon des Sables', lvl:30, type:'A', hp:240, atk:46, color:'#d97706'}}]},
+    {id:6, name:'Couloir 7 — Baie Tokyo', city:'Base Yokota', ground:'#4ade80', road:'#1e293b', gym:'Commandante Rei (Badge Supersonique)', gymLvl:36,
+     npcs:[{at:520, name:'Ingénieure Sakura', role:'R&D', msg:'« Nos tuyères vectorielles 3D permettent des virages impossibles ! »', reward:380}]},
+    {id:7, name:'Couloir 8 — Bermudes', city:'Station Atlantique', ground:'#0ea5e9', road:'#1e40af', gym:'Navigateur Atlas (Badge Radar)', gymLvl:41,
+     npcs:[{at:680, name:'Spectre Marin', role:'Rival', msg:'« Mon radar AESA t’a verrouillé à 100 km ! »', battle:{name:'Spectre Marin', lvl:40, type:'T', hp:300, atk:58, color:'#4338ca'}}]},
+    {id:8, name:'Couloir 9 — Stratosphère', city:'Astro-Port Cap', ground:'#312e81', road:'#1e1b4b', gym:'Colonel Orion (Badge Mach 2)', gymLvl:46,
+     npcs:[{at:540, name:'Astrophysicien', role:'Savant', msg:'« À 20 000 m d’altitude, le ciel devient noir en plein jour ! »', reward:480}]},
+    {id:9, name:'Couloir 10 — Pôle Nord', city:'Base Thulé', ground:'#f1f5f9', road:'#334155', gym:'Générale Astrid (Badge Aurore)', gymLvl:52,
+     npcs:[{at:750, name:'Chasseur Polaire', role:'Rival', msg:'« Sous les aurores boréales, nos réacteurs rugissent ! »', battle:{name:'Chasseur Polaire', lvl:51, type:'P', hp:360, atk:70, color:'#06b6d4'}}]},
+    {id:10, name:'Couloir 11 — Mésosphère', city:'Station Orbital-X', ground:'#1e1b4b', road:'#0f172a', gym:'Commandant Vega (Badge Mach 3)', gymLvl:58,
+     npcs:[{at:600, name:'Pilote d’Essai', role:'As', msg:'« Seuls les revêtements en titane résistent ici. »', reward:650, balls:2}]},
+    {id:11, name:'Couloir 12 — Cieux d’Or', city:'Citadelle de la Ligue Céleste', ground:'#4338ca', road:'#0f172a', gym:'Maître Prof. Kármán (Ailes Suprêmes)', gymLvl:65,
+     npcs:[{at:600, name:'Gardien Céleste', role:'Héraut', msg:'« Le Professeur Kármán t’attend au sommet de la Citadelle ! »', reward:1000}]}
+  ]
+};
 
-const CH=[
-{t:'Chapitre 1 : L’Atelier du Professeur',r:1,n:'Le Professeur Kármán te confie les clés du hangar n°4. Avant de rejoindre le Championnat, prouve que ta machine tient la route face à Léo, l’apprenti du banc d’essai voisin.',o:'« Pas mal pour un débutant ! Mais ce n’était qu’un échauffement… »',e:{name:'Léo (apprenti)',spec:'Châssis école',hp:110,pow:28,aero:20,tech:15,t:'T',c:140,s:20}},
-{t:'Chapitre 2 : Le Mur de la Traînée',r:2,n:'Ton premier succès fait du bruit. Clara, ingénieure en soufflerie, affirme que ton aérodynamique te freine. Équipe 2 systèmes pour la défier.',o:'Tu as compris que chaque courbe compte. Clara te serre la main.',e:{name:'Clara (soufflerie)',spec:'Aero-Spec Mk.II',hp:155,pow:44,aero:42,tech:30,t:'A',c:260,s:35}},
-{t:'Chapitre 3 : Thermodynamique extrême',r:3,n:'Le championnat régional s’ouvre. Le commandant Vance aligne un moteur suralimenté redoutable. Il te faut 3 systèmes pour tenir sa cadence.',o:'Tu domines la chaleur et la pression. La ligue nationale t’attend.',e:{name:'Cmdt. Vance',spec:'Turbo-Interceptor',hp:230,pow:65,aero:55,tech:48,t:'P',c:420,s:60}},
-{t:'Chapitre 4 : L’Élite des composites',r:4,n:'En ligue nationale, seules les machines légères et bourrées d’électronique survivent. Elena, directrice R&D, t’attend : 4 systèmes minimum.',o:'Matériaux, électronique, énergie : tu maîtrises l’ingénierie moderne.',e:{name:'Elena (R&D)',spec:'Carbon-Hybrid X',hp:320,pow:88,aero:80,tech:75,t:'T',c:680,s:95}},
-{t:'Chapitre 5 : Le Maître de l’Apex',r:5,n:'Finale du Grand Prix ! Le Professeur Kármán sort son prototype légendaire pour tester l’aboutissement de ton chef-d’œuvre. Il faut 5 systèmes installés.',o:'Kármán sourit : « Tu n’es plus mon élève, tu es mon égal. » L’Arène est ouverte : défie tes amis et des pilotes du monde entier !',e:{name:'Prof. Kármán',spec:'Prototype Apex',hp:440,pow:190,aero:110,tech:150,t:'A',c:1200,s:200}}];
+/* ============================================================================
+   2. VÉHICULES, AVIONS, COSMÉTIQUES EXCLUSIFS (DON) & MAISON ÉVOLUTIVE
+   ============================================================================ */
+const CATALOG = {
+  auto: [
+    {id:'c0', name:'Tacot Rouillé 1984', lvl:3, xp:0, hp:85, maxHp:85, atk:16, color:'#8d6e63', type:'P', price:0, moves:[['Accélération','P',22],['Coup de Volant','T',24],['Plein Gaz','P',28],['Rupteur','N',30]]},
+    {id:'c1', name:'Coupé GT Sport', lvl:8, xp:0, hp:120, maxHp:120, atk:24, color:'#dc2626', type:'T', price:340, moves:[['Dérapage Contrôlé','T',32],['Freinage Tardif','A',36],['Overboost','P',42],['Apex Parfait','T',46]]},
+    {id:'c2', name:'Roadster Turbo', lvl:16, xp:0, hp:170, maxHp:170, atk:36, color:'#2563eb', type:'A', price:820, moves:[['Aspiration Venturi','A',44],['Twin-Scroll','P',48],['Trajectoire Idéale','T',54],['Appui 2.5G','A',58]]},
+    {id:'c3', name:'Bolide V10 Track', lvl:26, xp:0, hp:230, maxHp:230, atk:50, color:'#eab308', type:'P', price:1650, moves:[['Hurlement V10','P',60],['Freins Carbone','T',64],['Launch Control','P',70],['Surcharge KERS','A',74]]},
+    {id:'c4', name:'Hypercar Apex Carbon', lvl:38, xp:0, hp:310, maxHp:310, atk:68, color:'#0f172a', type:'A', price:3400, moves:[['Ouverture DRS','A',78],['Couple Électrique','P',84],['Appui 3.5G','A',90],['Vitesse Ultime','T',96]]}
+  ],
+  aero: [
+    {id:'f0', name:'Coucou à Hélice 1946', lvl:3, xp:0, hp:85, maxHp:85, atk:16, color:'#78716c', type:'T', price:0, moves:[['Plein Gaz','P',22],['Virage Serré','T',24],['Piqué','A',28],['Chandelle','N',30]]},
+    {id:'f1', name:'Chasseur XF-Blue', lvl:8, xp:0, hp:120, maxHp:120, atk:24, color:'#0284c7', type:'A', price:340, moves:[['Portance Laminée','A',32],['Tonneau Barriqué','T',36],['Poussée Jet','P',42],['Verrouillage','T',46]]},
+    {id:'f2', name:'Intercepteur Rouge', lvl:16, xp:0, hp:170, maxHp:170, atk:36, color:'#dc2626', type:'P', price:820, moves:[['Postcombustion','P',44],['Virage 7G','A',48],['Radar AESA','T',54],['Mur du Son','P',58]]},
+    {id:'f3', name:'Delta Mirage Or', lvl:26, xp:0, hp:230, maxHp:230, atk:50, color:'#eab308', type:'T', price:1650, moves:[['Supercroisière','A',60],['Brouillage AESA','T',64],['Piqué Mach 2','P',70],['Frappe Éclair','T',74]]},
+    {id:'f4', name:'Furtif Zone-51', lvl:38, xp:0, hp:310, maxHp:310, atk:68, color:'#1e293b', type:'A', price:3400, moves:[['Mode Furtif','T',78],['Tuyères 3D','A',84],['Manœuvre Cobra','A',90],['Mach 2.2 Ultime','P',96]]}
+  ]
+};
 
-const Q=[['Quel effet plaque une voiture de course au sol grâce à son fond plat ?','L’effet Venturi (effet de sol)','L’effet Doppler','L’effet Joule','L’effet Coriolis'],
-['Que signifie Mach 1 ?','La vitesse du son','La vitesse de la lumière','1 000 km/h exactement','La vitesse de décollage'],
-['À quoi sert un turbocompresseur ?','À comprimer l’air admis dans le moteur','À refroidir l’huile','À recharger la batterie','À freiner la voiture'],
-['Qui a franchi le mur du son en vol en 1947 ?','Chuck Yeager','Neil Armstrong','Jimmy Doolittle','Louis Blériot'],
-['Qui a traversé la Manche en avion en 1909 ?','Louis Blériot','Clément Ader','Henri Farman','Roland Garros'],
-['Quel mouvement les ailerons d’un avion contrôlent-ils ?','Le roulis','Le tangage','Le lacet','La poussée'],
-['Que signifie ABS sur une voiture ?','Système antiblocage des roues','Amortisseur basse vitesse','Accélérateur de bord','Alternateur de secours'],
-['À quoi sert la postcombustion d’un avion de chasse ?','À augmenter fortement la poussée','À refroidir la cabine','À recharger les batteries','À réduire le bruit'],
-['En 1903, qui réalise le premier vol motorisé contrôlé ?','Les frères Wright','Les frères Lumière','Les frères Montgolfier','Les frères Michelin']];
+const HOUSE_LEVELS = [
+  {lvl:1, name:'Cabane de Départ & Abri', cost:0, desc:'Un petit toit en bois avec une place de parking en gravier.'},
+  {lvl:2, name:'Maison de Campagne & Garage', cost:450, desc:'Murs en pierre, toit en tuiles rouges et établi d’outils.'},
+  {lvl:3, name:'Villa Moderne & Double Box', cost:1100, desc:'Baies vitrées, jardin fleuri et pont élévateur.'},
+  {lvl:4, name:'Manoir avec Piscine & Jardin Zen', cost:2400, desc:'Piscine turquoise, terrasse panoramique et hall d’exposition.'},
+  {lvl:5, name:'Palais Apex avec Circuit Privé', cost:4800, desc:'Piste d’essai privée derrière la propriété et fontaine dorée.'},
+  {lvl:6, name:'Domaine Légendaire & Héliport', cost:8500, desc:'La résidence ultime des Maîtres de la Ligue !'}
+];
 
-const DR=[[100,10,'+100 💰'],[180,20,'+180 💰'],[150,45,'+45 🔬'],[350,40,'+350 💰'],[600,90,'Jackpot']];
-const D={ok:0,name:'Pilote',br:'auto',cr:60,sc:6,tech:0,inst:[],ch:0,wins:0,dd:0,last:'',q:'',qn:0,mute:0,seen:Date.now(),
-fr:[{name:'Bot_Nürburgring',br:'auto',n:3,pow:310,aero:58,hp:160,tech:38,vt:'335 km/h',ch:3,lv:7},{name:'Bot_Mirage',br:'aero',n:4,pow:230,aero:74,hp:215,tech:98,vt:'Mach 1,50',ch:4,lv:9}]};
-let S;try{S={...D,...(JSON.parse(localStorage.getItem('pr1'))||{})}}catch(e){S={...D}}
-const save=()=>{try{localStorage.setItem('pr1',JSON.stringify(S))}catch(e){}};
-const part=id=>P[S.br].find(x=>x.id==id),afford=p=>S.cr>=p.c&&S.sc>=p.s,today=()=>new Date().toLocaleDateString('fr-CA');
-const gc=()=>12+S.inst.length*6,gs=()=>2+Math.floor(S.inst.length*1.5),hire=()=>100+S.tech*85;
-const vt=(b,v)=>b=='auto'?Math.round(v)+' km/h':'Mach '+v.toFixed(2).replace('.',',');
-const pw=v=>S.br=='auto'?Math.round(v*2)+' ch':Math.round(v*.45)+' kN';
+const COSMETIC_SHOP = [
+  {id:'cos_gold', name:'Édition Spéciale Or Pur (Cosmétique)', gems:30, type:'vehicle', color:'#fbbf24', stripe:'#ffffff', flame:'#f59e0b', desc:'Apparence dorée exclusive avec flammes solaires (mêmes stats que les bolides standards).'},
+  {id:'cos_holo', name:'Prototype Holographique Cyan (Cosmétique)', gems:45, type:'vehicle', color:'#06b6d4', stripe:'#f472b6', flame:'#a855f7', desc:'Peinture caméléon néon avec traînées plasma.'},
+  {id:'cos_fountain', name:'Fontaine Royale & Palmiers (Villa)', gems:20, type:'house', desc:'Ajoute une fontaine lumineuse et des palmiers devant ta Villa !'},
+  {id:'cos_neon', name:'Pack Néons & Flammes Arc-en-Ciel', gems:15, type:'tuning', desc:'Débloque les néons sous châssis et les flammes violettes dans l’atelier Custom.'}
+];
 
-let AC;function sfx(f,t='sine',d=.09,v=.07){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-let tt;function toast(t){const e=$('to');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
-function modal(h){$('mb').innerHTML=h+'<button class="btn" style="width:100%;margin-top:10px" id="mx">OK</button>';$('mo').classList.add('on');$('mx').onclick=()=>$('mo').classList.remove('on')}
+const SIDE_QUESTS = [
+  {id:'q_pkg1', title:'📦 Livraison Express : Pièces Turbo', desc:'Livre ce colis de Bourg-Piston jusqu’à Spa-Francorchamps (Zone 2).', targetZone:1, rewardMoney:380, rewardXp:35},
+  {id:'q_pkg2', title:'📦 Colis Fragile : Télémétrie Carbone', desc:'Transporte les capteurs jusqu’à Nürburg-Cité / Red-Rock (Zone 3).', targetZone:2, rewardMoney:550, rewardXp:50},
+  {id:'q_pkg3', title:'📦 Courrier Diplomatique de la Ligue', desc:'Achemine la mallette scellée jusqu’à la Zone 5 (Alpe-Apex / Courchevel).', targetZone:4, rewardMoney:900, rewardXp:80},
+  {id:'q_race1', title:'🏁 Défi Chrono : Gagner 3 Combats', desc:'Remporte 3 duels sur les routes pour prouver ta valeur.', needWins:3, rewardMoney:450, rewardXp:45}
+];
 
-function stats(){const s={pow:120,aero:15,hp:100,tech:10,v:S.br=='auto'?200:.85};
-S.inst.forEach(i=>{const p=part(i);if(p){s.pow+=p.b[0];s.aero+=p.b[1];s.hp+=p.b[2];s.tech+=p.b[3];s.v+=p.v}});
-s.vt=vt(S.br,s.v);s.lv=1+S.inst.length*2+S.ch;return s}
+const TYPE_NAME = {P:'Puissance', A:'Aéro', T:'Technique', N:'Neutre'};
+const TYPE_ADV = {P:'T', T:'A', A:'P'};
+const getTypeMult = (a, d) => TYPE_ADV[a] === d ? 1.5 : (TYPE_ADV[d] === a ? 0.7 : 1.0);
 
-/* Rendu vectoriel : roues qui tournent, route/nuages animés, flamme de postcombustion */
-const wl=(x,c)=>`<circle cx="${x}" cy="90" r="19" fill="#090f1c" stroke="${c}" stroke-width="4"/><g class="wh"><path d="M${x-11} 90H${x+11}M${x} 79V101" stroke="${c}" stroke-width="3"/></g>`;
-function veh(br,I,u){const h=x=>I.includes(x);
-if(br=='auto'){const hot=I.length>=3,rim=h('a1')?'#00e5ff':'#8b9ec0';
-return `<svg viewBox="0 0 320 120" class="veh"><defs><linearGradient id="gb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hot?'#ff7a33':'#5b78ad'}"/><stop offset="1" stop-color="${hot?'#c63a00':'#233655'}"/></linearGradient></defs>
-<line x1="0" y1="110" x2="320" y2="110" class="road"/>${h('a3')?'<path d="M40 102Q160 112 285 102" class="flow"/>':''}
-${h('a6')?'<path d="M44 66L24 38L58 42L54 66Z" fill="#ff5500" stroke="#fff"/>':'<path d="M44 68L38 54L54 56L54 68Z" fill="#33486e"/>'}
-<path d="M35 88L44 64L105 58Q155 34 215 56L284 70Q294 78 288 90L35 90Z" fill="url(#gb${u})" stroke="#eef4fc" stroke-width="1.6"/>
-<path d="M118 57Q158 38 204 57Z" fill="#0b1324" stroke="#00e5ff"/>
-${h('a2')?'<rect x="92" y="65" width="22" height="9" rx="3" fill="#0b1324" stroke="#f5b700"/>':''}${h('a5')?'<path d="M135 74H178" stroke="#00e676" stroke-width="3"/>':''}
-${wl(82,rim)}${wl(242,rim)}${h('a4')?'<circle cx="82" cy="90" r="5" fill="#ff3d00"/><circle cx="242" cy="90" r="5" fill="#ff3d00"/>':''}</svg>`}
-return `<svg viewBox="0 0 320 120" class="veh"><defs><linearGradient id="gf${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h('f4')?'#4a6494':'#6b83ad'}"/><stop offset="1" stop-color="${h('f4')?'#16233f':'#34486e'}"/></linearGradient></defs>
-<g class="cld"><ellipse cx="60" cy="22" rx="26" ry="5"/><ellipse cx="230" cy="12" rx="20" ry="4"/><ellipse cx="150" cy="106" rx="30" ry="5"/></g>
-${h('f5')?'<g class="fl"><polygon points="52,56 4,65 52,74" fill="#ff5500"/><polygon points="52,60 24,65 52,70" fill="#ffd34d"/></g>':'<polygon points="52,60 36,65 52,70" fill="#4aa8ff" opacity=".5"/>'}
-<rect x="46" y="56" width="18" height="18" rx="3" fill="${h('f6')?'#00e5ff':'#64748b'}"/>
-<polygon points="70,58 56,22 104,58" fill="url(#gf${u})" stroke="#00e5ff" stroke-width="1.3"/>
-<path d="M62 56H222L298 66L222 76H62Z" fill="url(#gf${u})" stroke="#eef4fc" stroke-width="1.5"/>
-<path d="M176 56Q206 38 234 56Z" fill="#070b14" stroke="#f5b700" stroke-width="1.3"/>
-<polygon points="100,68 188,68 130,102" fill="${h('f1')?'#00a6d6':'#52627f'}" stroke="#eef4fc" stroke-width="1.2"/>
-${h('f3')?'<path d="M258 61L298 66L258 71Z" fill="#00e5ff" opacity=".7"/>':''}</svg>`}
+/* ============================================================================
+   3. ÉTAT SAUVEGARDÉ DU JOUEUR
+   ============================================================================ */
+const DEFAULT_STATE = {
+  started: false,
+  name: 'Sacha',
+  branch: 'auto',
+  money: 400,
+  gems: 20, // Cristaux cosmétiques offerts au démarrage
+  balls: 5,
+  badges: 0,
+  wins: 0,
+  zoneIdx: 0,
+  pos: 0,
+  onFoot: false,
+  atHome: false,
+  houseLvl: 1,
+  unlockedCosmetics: [],
+  activeQuestId: 'q_pkg1',
+  completedQuests: [],
+  myRefCode: 'PARRAIN-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
+  usedRefCode: '',
+  day: 1,
+  timeMin: 624,
+  visitedNpcs: [],
+  team: [],
+  activeSlot: 0,
+  sound: true
+};
 
-/* Écrans */
-const R={};let cur='h',vk='';
-function hud(){const s=stats();document.body.className=S.br;$('lv').textContent='NV.'+s.lv;$('hn').textContent=S.name;$('hc').textContent=S.ch<5?'Chapitre '+(S.ch+1)+' · Histoire':'Maître ingénieur · PvP débloqué';$('cr').textContent=Math.floor(S.cr);$('sc').textContent=Math.floor(S.sc);$('mt').textContent=S.mute?'🔇':'🔊'}
-function ui(){hud();R[cur]()}
-function tab(t){cur=t;document.querySelectorAll('.sc').forEach(s=>s.classList.toggle('on',s.id=='t-'+t));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));ui()}
+let S = JSON.parse(localStorage.getItem('poke_openworld_v2') || 'null') || {...DEFAULT_STATE};
+function save(){ localStorage.setItem('poke_openworld_v2', JSON.stringify(S)); }
 
-function dailyFix(){const t=today();if(S.last&&S.last!=t){const gap=Math.round((new Date(t)-new Date(S.last))/864e5);if(gap>1||S.dd>=5)S.dd=0}}
-function daily(){dailyFix();const c=S.last==today();$('dc').disabled=c;$('dc').textContent=c?'Récupéré ✓':'Récupérer';$('ds').textContent=`Série : ${S.dd}/5 — reviens demain pour la suite !`;
-$('dg').innerHTML=DR.map((r,i)=>`<div class="dy ${i<S.dd?'dn':''} ${i==S.dd&&!c?'td':''}">J${i+1}<b>${r[2]}</b></div>`).join('')}
+/* ============================================================================
+   4. AUDIO SYNTHÉTISEUR (SFX + MUSIQUE AVENTURE & COMBAT)
+   ============================================================================ */
+let AC = null, bgmInterval = null, bgmMode = 'none', noteStep = 0;
+function initAudio(){
+  if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if(AC.state === 'suspended') AC.resume();
+}
+function beep(freq, type='sine', dur=0.1, vol=0.055, slide=0){
+  if(!S.sound) return;
+  try{
+    initAudio();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, AC.currentTime);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, AC.currentTime + dur);
+    g.gain.setValueAtTime(vol, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0008, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+function setMusic(mode){
+  if(bgmMode === mode) return;
+  bgmMode = mode;
+  clearInterval(bgmInterval);
+  if(!S.sound || mode === 'none') return;
+  const routeNotes = [261.6, 329.6, 392.0, 523.2, 493.9, 392.0, 329.6, 349.2, 440.0, 392.0];
+  const battleNotes = [146.8, 146.8, 174.6, 196.0, 146.8, 220.0, 207.6, 196.0, 174.6, 164.8];
+  const tempo = mode === 'battle' ? 190 : 390;
+  bgmInterval = setInterval(()=>{
+    if(!S.sound || !S.started) return;
+    const arr = mode === 'battle' ? battleNotes : routeNotes;
+    const f = arr[noteStep % arr.length];
+    noteStep++;
+    beep(f, mode === 'battle' ? 'sawtooth' : 'triangle', mode === 'battle' ? 0.13 : 0.24, 0.02);
+  }, tempo);
+}
 
-R.h=()=>{const s=stats(),a=S.br=='auto';$('mn').textContent=a?'Hypercar GT-01':'Intercepteur XF-01 Arrow';$('ms').textContent=S.inst.length+'/6 systèmes installés';$('mv').textContent='Vmax '+s.vt;
-$('s1').textContent=pw(s.pow);$('s2').textContent=s.aero;$('s3').textContent=s.hp;$('s4').textContent=s.tech;
-const k=S.br+S.inst;if(k!=vk){vk=k;$('vb').innerHTML=veh(S.br,S.inst,'m')}
-$('bs').textContent=`+${gc()} 💰 · +${gs()} 🔬 par essai`;$('tl').textContent=S.tech;$('tr').textContent=S.tech*4;
-const hc=hire();$('hb').textContent=`Recruter (${hc} 💰)`;$('hb').disabled=S.cr<hc;daily()};
+/* ============================================================================
+   5. MOTEUR MONDE OUVERT : ROUTE 3D, MODE À PIED, PNJ INTERACTIFS & MA VILLA
+   ============================================================================ */
+const cvs = $('worldCanvas'), ctx = cvs.getContext('2d');
+const miniCvs = $('minimapCanvas'), mCtx = miniCvs.getContext('2d');
+let speed = 0, targetSpeed = 0, steer = 0, roadCurve = 0, frame = 0;
+let inBattle = false, battleData = null, nearbyNpc = null;
 
-function lore(p){modal(`<div class="mu" style="color:var(--ac)">Brevet d’ingénierie</div><h2>${p.n}</h2><div class="card"><b class="g">🔧 Qu’est-ce que c’est ?</b><p>${p.w}</p></div><div class="card"><b class="ok">⚡ À quoi ça sert ?</b><p>${p.y}</p></div><div class="mu">Capacité débloquée : <b>${p.m[0]}</b> (${TN[p.m[1]]}, puissance ${p.m[2]})</div>`)}
-R.p=()=>{const l=$('pl');l.innerHTML=P[S.br].map(p=>{const own=S.inst.includes(p.id);return `<div class="card" style="border-color:${own?'var(--ok)':'var(--bd)'}"><div class="row"><div style="flex:1"><b style="font-size:.9rem">${p.n}</b><div class="mu">+${p.b[0]} Puiss · +${p.b[1]} Aéro · +${p.b[2]} PV · +${p.b[3]} Tech</div><div class="g" style="font-size:.72rem">⚔️ ${p.m[0]} (${TN[p.m[1]]}, ${p.m[2]})</div></div><div class="pi"><button class="btn out" data-l="${p.id}">📘</button>${own?'<b class="ok" style="font-size:.74rem">Installé</b>':`<button class="btn" data-b="${p.id}" ${afford(p)?'':'disabled'}>${p.c}💰 ${p.s}🔬</button>`}</div></div></div>`}).join('');
-l.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lore(part(b.dataset.l)));
-l.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const p=part(b.dataset.b);if(!afford(p))return;S.cr-=p.c;S.sc-=p.s;S.inst.push(p.id);sfx(580,'triangle',.18);save();ui();lore(p)})};
+function resize(){
+  cvs.width = $('gameWrap').clientWidth;
+  cvs.height = $('gameWrap').clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
 
-R.s=()=>{const done=S.ch>=5,c=CH[Math.min(S.ch,4)],ok=S.inst.length>=c.r;
-$('stt').textContent=done?'Campagne terminée : légende vivante !':c.t;
-$('sn').textContent=done?'Tu as battu Kármán. L’Arène est ouverte : défie tes amis et des pilotes du monde entier !':c.n;
-$('sr').innerHTML=done?'':ok?`<span class="ok">✓ ${S.inst.length}/${c.r} systèmes installés</span>`:`<span style="color:var(--r)">Installe ${c.r} système(s) dans l’onglet Pièces (${S.inst.length}/${c.r}).</span>`;
-$('sb').textContent=done?'Rejouer le duel final':'⚔️ Défier '+c.e.name;$('sb').disabled=!done&&!ok;
-$('sl').innerHTML=CH.map((x,i)=>`<div class="card" style="opacity:${i<S.ch?.6:1}"><div class="row"><div><b style="font-size:.86rem">${i<S.ch?'✅':'🔒'} ${x.t}</b><div class="mu">Rival : ${x.e.name}</div></div><span class="g" style="font:.75rem var(--m)">+${x.e.c}💰</span></div></div>`).join('')};
-$('sb').onclick=()=>{const c=CH[Math.min(S.ch,4)];tab('a');fight({...c.e,br:S.br,n:c.r,story:1})};
+// Contrôles tactiles X (Avancer) & B (Reculer)
+$('btnAccel').addEventListener('pointerdown', ()=>{ initAudio(); targetSpeed = S.onFoot ? 5 : 15; beep(S.onFoot?300:160, S.onFoot?'sine':'sawtooth', 0.12, 0.04); });
+$('btnAccel').addEventListener('pointerup', ()=>{ targetSpeed = 0; });
+$('btnAccel').addEventListener('pointerleave', ()=>{ targetSpeed = 0; });
+$('btnBrake').addEventListener('pointerdown', ()=>{ targetSpeed = S.onFoot ? -4 : -7; });
+$('btnBrake').addEventListener('pointerup', ()=>{ targetSpeed = 0; });
 
-const fc=(f,i)=>`<div class="card"><div class="row"><div><b>${f.br=='auto'?'🏎️':'✈️'} ${esc(f.name)}</b><div class="mu">${f.n}/6 systèmes · Vmax ${esc(f.vt)} · chapitre ${f.ch}/5 · niv. ${f.lv}</div></div><button class="btn" data-d="${i}" ${S.ch<5?'disabled':''}>Défier</button></div></div>`;
-function bindDuel(r){r.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const f=S.fr[b.dataset.d];tab('a');fight({name:f.name,spec:'Ami · '+f.n+'/6 systèmes',hp:f.hp,pow:f.pow,aero:f.aero,tech:f.tech,t:'PAT'[Math.random()*3|0],br:f.br,n:f.n,c:190,s:25})})}
-R.a=()=>{const L=$('lb');
-if(S.ch<5){L.innerHTML=`<div class="card"><h2 style="font-size:1.05rem">🔒 Arène verrouillée</h2><p>Termine le mode Histoire (chapitre ${S.ch+1}/5) pour affronter tes amis et des pilotes du monde entier.</p></div>`;return}
-L.innerHTML=`<div class="card"><h2 style="font-size:1.05rem">⚔️ Arène de duels</h2><p>Victoires : ${S.wins}. Chaque rival a un type : Puissance bat Technique, Technique bat Aéro, Aéro bat Puissance. Choisis la bonne manœuvre !</p><button class="btn" style="width:100%;margin-top:8px" id="rb">🎲 Combat classé (pilote aléatoire)</button></div>`+S.fr.map(fc).join('');
-$('rb').onclick=()=>{const k=.85+Math.random()*.35,s=stats(),br=Math.random()<.5?'auto':'aero',nm=['Sora_TokyoGT','Maxime_Rafale','Elena_AeroLab','Kaito_Nismo','Liam_Falcon'][Math.random()*5|0];
-fight({name:nm,spec:(br=='auto'?'Hypercar':'Chasseur')+' · rang mondial',hp:Math.round(s.hp*k),pow:Math.round(s.pow*k),aero:Math.round(s.aero*k),tech:Math.round(s.tech*k),t:'PAT'[Math.random()*3|0],br,n:S.inst.length,c:220,s:30})};
-bindDuel(L)};
+window.addEventListener('keydown', e=>{
+  if(e.key==='ArrowUp' || e.key==='x' || e.key==='X') targetSpeed = S.onFoot ? 5 : 15;
+  if(e.key==='ArrowDown' || e.key==='b' || e.key==='B') targetSpeed = S.onFoot ? -4 : -7;
+  if(e.key==='ArrowLeft') steer = -1;
+  if(e.key==='ArrowRight') steer = 1;
+  if(e.key==='a' || e.key==='A' || e.key==='Enter') interactWithNearby();
+});
+window.addEventListener('keyup', e=>{
+  if(['ArrowUp','ArrowDown','x','X','b','B'].includes(e.key)) targetSpeed = 0;
+  if(['ArrowLeft','ArrowRight'].includes(e.key)) steer = 0;
+});
+cvs.addEventListener('pointermove', e=>{
+  if(e.buttons > 0){
+    const rect = cvs.getBoundingClientRect();
+    steer = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+  }
+});
+cvs.addEventListener('pointerup', ()=>{ steer = 0; });
 
-/* Combat tour par tour */
-let B=null;
-function log(t){$('lg').textContent=t}
-function hit(id){const e=$(id);e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
-function bars(){[['e','eh','em'],['p','ph','pm']].forEach(([k,h,m])=>{const v=Math.max(0,B[h]),q=v/B[m]*100;$(k+'t').textContent=`${Math.ceil(v)}/${B[m]} PV`;const b=$(k+'b');b.style.width=q+'%';b.style.background=q<30?'var(--r)':q<60?'var(--g)':'var(--ok)'})}
-function fight(e){const s=stats(),mv=[['Accélération','N',20]];S.inst.forEach(i=>mv.push(part(i).m));
-B={e,eh:e.hp,em:e.hp,ph:s.hp,pm:s.hp,s,mv:mv.slice(-4),sh:0,lock:0};
-$('lb').style.display='none';$('bv').style.display='block';$('en').textContent=e.name;$('es').textContent=`${e.spec} · type ${TN[e.t]}`;$('pn').textContent=S.name;$('ps').textContent=`Niv. ${s.lv} · ${s.vt}`;
-$('bvP').innerHTML=veh(S.br,S.inst,'p');$('bvE').innerHTML=`<div style="transform:scaleX(-1)">${veh(e.br,P[e.br].slice(0,e.n).map(x=>x.id),'e')}</div>`;
-log(`Un duel s’engage contre ${e.name} ! Son type est ${TN[e.t]} : choisis ta manœuvre.`);bars();rMoves()}
-function rMoves(){$('mg').innerHTML=B.mv.map((m,i)=>{const x=eff(m[1],B.e.t);return `<button class="mv" data-i="${i}" ${B.lock?'disabled':''}><b>${m[0]}</b><span>${TN[m[1]]} · ${m[2]}${x>1?' ▲':x<1?' ▼':''}</span></button>`}).join('');
-$('mg').querySelectorAll('button').forEach(b=>b.onclick=()=>turn(B.mv[b.dataset.i]))}
-function turn(m){if(!B||B.lock)return;B.lock=1;rMoves();const s=B.s,e=B.e,[n,t,p]=m,x=eff(t,e.t),cr=Math.random()*100<s.tech*.25?1.5:1,d=Math.round((p+s.pow*.06+s.aero*.2)*x*cr*(t=='D'?.6:1));
-if(t=='D')B.sh=.5;B.eh=Math.max(0,B.eh-d);bars();hit('bvE');sfx(480,'sawtooth',.12);
-const L=`${n} : -${d} PV${cr>1?' · CRITIQUE !':''}${x>1?' · Super efficace !':x<1?' · Peu efficace…':''}${t=='D'?' · Bouclier activé':''}`;log(L);
-if(!B.eh){setTimeout(()=>end(1),900);return}
-setTimeout(()=>{if(!B)return;const r=Math.max(5,Math.round((10+e.pow*.12+e.tech*.12)*(.85+Math.random()*.3)*(1-B.sh)));B.sh=0;B.ph=Math.max(0,B.ph-r);bars();hit('bvP');sfx(180,'square',.14);log(L+` — ${e.name} riposte : -${r} PV`);
-if(!B.ph)setTimeout(()=>end(0),900);else{B.lock=0;rMoves()}},850)}
-function end(w){if(!B)return;const e=B.e;let h;
-if(w){sfx(720,'sine',.25);S.cr+=e.c;S.sc+=e.s;h='<h2>🏆 Victoire !</h2>';
- if(e.story&&S.ch<5){S.ch++;h+=`<p>${CH[S.ch-1].o}</p>`}else S.wins++;
- h+=`<p class="mu">Récompense : +${e.c} 💰 +${e.s} 🔬${e.story&&S.ch==5?'<br><b class="ok">🔓 Arène débloquée !</b>':''}</p>`}
-else h=`<h2>💥 Défaite</h2><p>${esc(e.name)} l’emporte. Installe de nouvelles pièces ou joue mieux les types, puis retente.</p>`;
-B=null;$('bv').style.display='none';$('lb').style.display='block';save();ui();modal(h)}
-$('fb').onclick=()=>{B=null;$('bv').style.display='none';$('lb').style.display='block'};
+// Bouton A : Parler au PNJ proche ou entrer dans l'Arène / Maison
+function interactWithNearby(){
+  if(inBattle || $('menuModal').classList.contains('on')) return;
+  if(S.atHome){
+    openMenu('home');
+    return;
+  }
+  if(nearbyNpc){
+    targetSpeed = 0; speed = 0;
+    const uid = `${S.zoneIdx}_${nearbyNpc.idx}`;
+    const alreadyDone = S.visitedNpcs.includes(uid);
+    if(!alreadyDone) S.visitedNpcs.push(uid);
 
-/* Amis : code pilote à partager (pas de serveur sur GitHub Pages) */
-const code=()=>{const s=stats();return 'PR-'+btoa(encodeURIComponent(JSON.stringify({name:S.name,br:S.br,n:S.inst.length,pow:s.pow,aero:s.aero,hp:s.hp,tech:s.tech,vt:s.vt,ch:S.ch,lv:s.lv})))};
-R.f=()=>{$('mc').value=code();$('fl').innerHTML=S.fr.map(fc).join('');bindDuel($('fl'))};
-$('cc').onclick=()=>{const v=$('mc');v.select();(navigator.clipboard?navigator.clipboard.writeText(v.value):Promise.reject()).catch(()=>document.execCommand('copy'));toast('Code copié !')};
-$('fa').onclick=()=>{const r=$('fi').value.trim(),nn=(v,m)=>Math.min(m,Math.max(0,+v||0));if(r.slice(0,3)!='PR-')return toast('Code invalide : il commence par PR-');
-try{const d=JSON.parse(decodeURIComponent(atob(r.slice(3)))),f={name:String(d.name||'Ami').slice(0,16),br:d.br=='aero'?'aero':'auto',n:nn(d.n,6),pow:nn(d.pow,700),aero:nn(d.aero,300),hp:nn(d.hp,600),tech:nn(d.tech,300),vt:String(d.vt||'').slice(0,14),ch:nn(d.ch,5),lv:nn(d.lv,30)};
-if(!f.hp)throw 0;S.fr=S.fr.filter(x=>x.name!=f.name);S.fr.unshift(f);$('fi').value='';save();ui();toast('✅ '+f.name+' ajouté !')}catch(e){toast('Code illisible')}};
+    if(nearbyNpc.battle){
+      setDialog(nearbyNpc.name, nearbyNpc.msg);
+      beep(480,'sawtooth',0.15);
+      setTimeout(()=> startBattle({...nearbyNpc.battle, rewardMoney: 160 + S.zoneIdx * 35}), 1100);
+    } else {
+      if(!alreadyDone){
+        S.money += nearbyNpc.reward || 0;
+        S.balls += nearbyNpc.balls || 0;
+        beep(640,'sine',0.16);
+      }
+      setDialog(nearbyNpc.name, nearbyNpc.msg);
+    }
+    save(); updateHUD();
+    return;
+  }
+  const zone = WORLD_ZONES[S.branch][S.zoneIdx];
+  if(S.pos >= 980){
+    openMenu('map');
+  } else {
+    setDialog('GPS', 'Approche-toi d’un personnage sur le bord de la route pour lui parler avec A !');
+  }
+}
+$('btnTalk').onclick = interactWithNearby;
 
-/* Quiz culture */
-let QI,QO,QD,QA;
-function pickQ(){QI=Q[Math.random()*Q.length|0];QO=QI.slice(1).map((x,i)=>[x,!i]).sort(()=>Math.random()-.5);QD=0}
-R.q=()=>{if(S.q!=today()){S.q=today();S.qn=0}if(!QI)pickQ();
-$('qs').textContent=`Gains du jour : ${S.qn}/5 bonnes réponses (+15 🔬 +30 💰 chacune)`;$('qq').textContent=QI[0];
-$('qo').innerHTML=QO.map((o,i)=>`<button class="btn out" style="width:100%;margin-top:8px;text-align:left;white-space:normal;${QD?(o[1]?'border-color:var(--ok)':i==QA?'border-color:var(--r)':''):''}" data-q="${i}">${o[0]}</button>`).join('')+(QD?'<button class="btn" style="width:100%;margin-top:10px" id="qn">Question suivante ▶</button>':'');
-$('qo').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(QD)return;QD=1;QA=+b.dataset.q;const ok=QO[QA][1];
-if(ok){if(S.qn<5){S.qn++;S.sc+=15;S.cr+=30;toast('✅ Bonne réponse ! +15 🔬 +30 💰')}else toast('✅ Bonne réponse (plus de gains aujourd’hui)')}else toast('❌ Raté : la bonne réponse est en vert');
-sfx(ok?700:200);save();ui()});
-if($('qn'))$('qn').onclick=()=>{pickQ();R.q()}};
+// Sortir du véhicule / Remonter dedans
+$('btnToggleWalk').onclick = ()=>{
+  if(S.atHome){
+    S.atHome = false;
+    S.onFoot = false;
+    updateHUD();
+    setDialog('Sortie de la Villa', 'Vous reprenez le volant sur la route !');
+    return;
+  }
+  S.onFoot = !S.onFoot;
+  targetSpeed = 0; speed = 0;
+  beep(520,'sine',0.1);
+  updateHUD();
+  setDialog(S.onFoot ? 'Mode Piéton' : 'Au Volant', S.onFoot
+    ? `Vous êtes descendu de votre ${S.branch==='auto'?'voiture':'avion'} ! Marchez librement et parlez aux habitants.`
+    : `Vous remontez à bord de ${S.team[S.activeSlot].name} !`);
+};
 
-/* Actions */
-$('bn').onclick=e=>{const c=gc(),s=gs();S.cr+=c;S.sc+=s;sfx(S.br=='auto'?220:440,'triangle');
-const f=document.createElement('div');f.className='fg';f.textContent=`+${c} 💰 +${s} 🔬`;f.style.left=Math.min(innerWidth-130,Math.max(10,e.clientX-50))+'px';f.style.top=(e.clientY-24)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),800);
-const v=$('vb');v.classList.add('bump');setTimeout(()=>v.classList.remove('bump'),100);save();hud();R.h()};
-$('hb').onclick=()=>{const c=hire();if(S.cr>=c){S.cr-=c;S.tech++;sfx(520,'sine',.14);save();ui()}};
-$('dc').onclick=()=>{dailyFix();if(S.last==today())return;const r=DR[S.dd];S.cr+=r[0];S.sc+=r[1];S.dd++;S.last=today();sfx(660,'sine',.2);toast(`🎁 +${r[0]} 💰 +${r[1]} 🔬`);save();ui()};
-$('mt').onclick=()=>{S.mute=S.mute?0:1;save();hud()};
-$('fs').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen){document.fullscreenElement?document.exitFullscreen():d.requestFullscreen().catch(()=>{})}else toast('iPhone : Partager ▸ « Sur l’écran d’accueil » pour jouer en plein écran')};
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{sfx(340,'sine',.04,.04);tab(b.dataset.t)});
-function pick(b){S.br=b;S.name=$('nm').value.trim().slice(0,16)||'Pilote';S.ok=1;$('sm').classList.remove('on');sfx(540,'sine',.2);vk='';save();ui()}
-$('pa').onclick=()=>pick('auto');$('pf').onclick=()=>pick('aero');
+// Aller devant sa Villa
+$('btnGoHome').onclick = ()=>{
+  S.atHome = !S.atHome;
+  S.onFoot = S.atHome;
+  targetSpeed = 0; speed = 0;
+  beep(600,'triangle',0.14);
+  updateHUD();
+  if(S.atHome){
+    setDialog('Ma Propriété', `Bienvenue chez vous (${HOUSE_LEVELS[S.houseLvl-1].name}) ! Appuyez sur A ou 🏠 pour aménager votre maison.`);
+  } else {
+    setDialog('Départ', 'Retour sur la route principale !');
+  }
+};
 
-/* Démarrage : gains hors ligne, boucle passive, manifeste pour l’installation en plein écran */
-if(S.ok&&S.tech){const g=Math.floor(Math.min((Date.now()-S.seen)/1000,7200)*S.tech*2);if(g>20){S.cr+=g;setTimeout(()=>modal(`<h2>🏭 Pendant ton absence</h2><p>Tes techniciens ont travaillé : <b class="g">+${g} 💰</b></p>`),300)}}
-setInterval(()=>{if(!S.ok)return;if(S.tech)S.cr+=S.tech*4;S.seen=Date.now();save();hud();if(cur=='h')$('hb').disabled=S.cr<hire();if(cur=='p')document.querySelectorAll('[data-b]').forEach(b=>b.disabled=!afford(part(b.dataset.b)))},1000);
-try{const m={name:'Pistons & Réacteurs',short_name:'P&R',start_url:location.href.split('#')[0],display:'standalone',orientation:'portrait',background_color:'#070b14',theme_color:'#070b14',icons:[{src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0e1626"/><text y=".9em" x="10" font-size="80">🏎️</text></svg>'),sizes:'any',type:'image/svg+xml'}]},l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}
-if(!S.ok)$('sm').classList.add('on');
-ui();
+function drawWorld(){
+  requestAnimationFrame(drawWorld);
+  if(!S.started) return;
+
+  frame++;
+  const W = cvs.width, H = cvs.height;
+  const horizonY = H * 0.43;
+  const zone = WORLD_ZONES[S.branch][S.zoneIdx] || WORLD_ZONES[S.branch][0];
+
+  // Si le joueur est devant sa Villa personnelle
+  if(S.atHome){
+    drawHomeScene(W, H, horizonY);
+    return;
+  }
+
+  // Déplacement sur la route (en véhicule ou à pied)
+  const maxDist = 1050;
+  if(!inBattle && !$('menuModal').classList.contains('on')){
+    speed += (targetSpeed - speed) * 0.12;
+    if(Math.abs(speed) < 0.05) speed = 0;
+    S.pos = Math.max(0, Math.min(maxDist, S.pos + speed * 0.48));
+    roadCurve = Math.sin(S.pos * 0.007) * 90;
+
+    if(frame % 55 === 0){
+      S.timeMin = (S.timeMin + 1) % 1440;
+      if(S.timeMin === 0) S.day++;
+      updateClockHUD();
+    }
+
+    // Détection d'un PNJ proche pour allumer le bouton A (Parler)
+    nearbyNpc = null;
+    zone.npcs.forEach((npc, idx)=>{
+      if(Math.abs(S.pos - npc.at) < 65){
+        nearbyNpc = {...npc, idx};
+      }
+    });
+    const talkBtn = $('btnTalk');
+    if(nearbyNpc){
+      talkBtn.classList.add('talk-ready');
+      if(frame % 90 === 0) setDialog('Proximité', `${nearbyNpc.name} est juste à côté ! Appuie sur A (Parler).`);
+    } else {
+      talkBtn.classList.remove('talk-ready');
+    }
+
+    // Rencontres sauvages uniquement en mouvement et hors zone PNJ
+    if(speed > 7 && !nearbyNpc && S.pos < maxDist - 80 && Math.random() < 0.0045){
+      targetSpeed = 0; speed = 0;
+      const pool = CATALOG[S.branch];
+      const template = pool[Math.min(pool.length - 1, Math.floor(S.zoneIdx / 2.5))];
+      const wildLvl = template.lvl + S.zoneIdx * 3 + Math.floor(Math.random() * 2);
+      const wildObj = {
+        ...template,
+        lvl: wildLvl,
+        hp: template.hp + wildLvl * 5,
+        maxHp: template.maxHp + wildLvl * 5,
+        atk: template.atk + wildLvl * 2
+      };
+      setDialog('Alerte Radar', `Un ${wildObj.name} (N.${wildLvl}) sauvage apparaît !`);
+      setTimeout(()=> startBattle({
+        name: `${wildObj.name} (Sauvage)`,
+        lvl: wildLvl,
+        spec: `Sauvage • Type ${TYPE_NAME[wildObj.type]}`,
+        type: wildObj.type,
+        hp: wildObj.hp,
+        atk: wildObj.atk,
+        color: wildObj.color,
+        catchTemplate: wildObj,
+        rewardMoney: 95 + wildLvl * 5
+      }), 900);
+    }
+
+    // Arrivée en ville
+    if(S.pos >= maxDist && speed > 0){
+      targetSpeed = 0; speed = 0;
+      checkSideQuests();
+      setDialog(zone.city, `Bienvenue à ${zone.city} ! Appuie sur A ou Y pour entrer au Centre Méca & à l'Arène.`);
+    }
+  }
+
+  // 1. CIEL DYNAMIQUE (JOUR / COUCHER DE SOLEIL / NUIT)
+  const hour = Math.floor(S.timeMin / 60);
+  const isNight = hour >= 20 || hour < 6;
+  const isSunset = (hour >= 18 && hour < 20) || (hour >= 6 && hour < 8);
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+  if(isNight){ skyGrad.addColorStop(0, '#0f172a'); skyGrad.addColorStop(1, '#1e3a8a'); }
+  else if(isSunset){ skyGrad.addColorStop(0, '#f97316'); skyGrad.addColorStop(1, '#fde047'); }
+  else { skyGrad.addColorStop(0, '#0284c7'); skyGrad.addColorStop(1, '#bae6fd'); }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, horizonY);
+
+  // Nuages & Dirigeable
+  ctx.fillStyle = isNight ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.88)';
+  for(let i=0; i<4; i++){
+    const cx = ((i * 220 + frame * 0.22) % (W + 180)) - 90;
+    const cy = 58 + (i % 2) * 32;
+    ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI*2); ctx.arc(cx+22, cy-7, 30, 0, Math.PI*2); ctx.arc(cx+48, cy, 22, 0, Math.PI*2); ctx.fill();
+  }
+  const blimpX = W * 0.34 + Math.sin(frame * 0.012) * 26;
+  const blimpY = horizonY * 0.36;
+  ctx.save();
+  ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(blimpX, blimpY, 44, 17, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(blimpX, blimpY-4, 40, 8, 0, Math.PI, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Ville & Grand Dôme de l'Arène à l'horizon
+  const cityScale = 0.42 + (S.pos / maxDist) * 0.85;
+  const cityX = W * 0.5 + roadCurve * 0.65;
+  ctx.save();
+  ctx.translate(cityX, horizonY); ctx.scale(cityScale, cityScale);
+  ctx.fillStyle = '#93c5fd'; ctx.fillRect(-115, -68, 44, 68); ctx.fillRect(72, -78, 46, 78);
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -36, 54, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(-54, -36, 108, 36);
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeRect(-54, -36, 108, 36);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -44, 17, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // 2. SOL & MER CÔTIÈRE
+  ctx.fillStyle = zone.ground;
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath(); ctx.moveTo(W * 0.80, horizonY); ctx.lineTo(W, horizonY); ctx.lineTo(W, H); ctx.lineTo(W * 0.92, H); ctx.closePath(); ctx.fill();
+
+  // 3. ROUTE EN PERSPECTIVE 3D
+  const roadTopW = 54, roadBotW = W * 0.68;
+  const topX = W * 0.5 + roadCurve * 0.65;
+  const botX = W * 0.5 - steer * 26;
+
+  ctx.fillStyle = zone.road;
+  ctx.beginPath();
+  ctx.moveTo(topX - roadTopW/2, horizonY); ctx.lineTo(topX + roadTopW/2, horizonY);
+  ctx.lineTo(botX + roadBotW/2, H); ctx.lineTo(botX - roadBotW/2, H);
+  ctx.closePath(); ctx.fill();
+
+  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(topX - roadTopW/2, horizonY); ctx.lineTo(botX - roadBotW/2, H);
+  ctx.moveTo(topX + roadTopW/2, horizonY); ctx.lineTo(botX + roadBotW/2, H);
+  ctx.stroke();
+
+  for(let i=0; i<10; i++){
+    const t = ((i / 10) + (S.pos * 0.015) % 0.1);
+    const p = Math.pow(t, 1.7);
+    const y = horizonY + p * (H - horizonY);
+    const x = topX + (botX - topX) * p;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - (1.5+p*3), y, 3+p*6, 6+p*26);
+  }
+
+  // 4. DÉCORS & PNJ PHYSIQUES SUR LE BORD DE LA ROUTE
+  for(let i=1; i<=6; i++){
+    const t = ((i / 6) + (S.pos * 0.008) % (1 / 6));
+    const p = Math.pow(t, 1.8);
+    const y = horizonY + p * (H - horizonY);
+    const roadHalf = (roadTopW + (roadBotW - roadTopW) * p) * 0.5;
+    const centerX = topX + (botX - topX) * p;
+    const sc = 0.25 + p * 1.15;
+    if(i === 3) drawHouse(centerX - roadHalf - 62 * sc, y, sc);
+    else drawTree(centerX - roadHalf - 38 * sc, y, sc);
+    drawBanner(centerX + roadHalf + 24 * sc, y, sc);
+  }
+
+  // Dessin des PNJ visibles devant le joueur
+  zone.npcs.forEach(npc=>{
+    const distAhead = npc.at - S.pos;
+    if(distAhead > -40 && distAhead < 280){
+      const p = Math.max(0.15, Math.min(1, 1 - (distAhead / 280)));
+      const y = horizonY + p * (H * 0.35);
+      const roadHalf = (roadTopW + (roadBotW - roadTopW) * p) * 0.5;
+      const centerX = topX + (botX - topX) * p;
+      drawNpcCharacter(centerX - roadHalf * 0.72, y, 0.55 + p * 0.75, npc.name);
+    }
+  });
+
+  // 5. JOUEUR : EN VÉHICULE/AVION OU À PIED
+  const activeCar = S.team[S.activeSlot] || CATALOG[S.branch][0];
+  const px = W * 0.5 + steer * 42;
+  const py = H * 0.66 + Math.sin(frame * 0.28) * (speed > 1 ? 2.2 : 0.6);
+
+  if(S.onFoot){
+    // Véhicule garé juste à côté sur le bas-côté
+    drawRearVehicle(px - 68, py - 12, activeCar, S.branch === 'aero', false, isNight, 0.78);
+    // Personnage joueur à pied
+    drawPlayerAvatar(px + 10, py + 12, speed !== 0);
+  } else {
+    drawRearVehicle(px, py, activeCar, S.branch === 'aero', speed > 2, isNight, 1.0);
+  }
+
+  drawMinimap(zone, maxDist);
+}
+
+/* SCÈNE DE LA VILLA PERSONNELLE DU JOUEUR */
+function drawHomeScene(W, H, horizonY){
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, horizonY);
+  ctx.fillStyle = '#4ade80'; ctx.fillRect(0, horizonY, W, H - horizonY);
+
+  // Allée pavée
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(W*0.36, horizonY + 10, W*0.28, H - horizonY);
+
+  const lvl = S.houseLvl;
+  const cx = W * 0.5, cy = horizonY + 25;
+
+  // Piscine (dès niveau 4)
+  if(lvl >= 4){
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath(); ctx.ellipse(cx + 115, cy + 55, 52, 24, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  // Fontaine cosmétique (si achetée en boutique soutien)
+  if(S.unlockedCosmetics.includes('cos_fountain')){
+    ctx.fillStyle = '#bae6fd';
+    ctx.beginPath(); ctx.arc(cx - 110, cy + 55, 24, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  // Bâtiment principal évolutif selon le niveau de la Villa (1 à 6)
+  const wHouse = 110 + lvl * 22;
+  const hHouse = 65 + lvl * 12;
+  ctx.fillStyle = lvl >= 3 ? '#f8fafc' : '#fef3c7';
+  ctx.fillRect(cx - wHouse/2, cy - hHouse, wHouse, hHouse);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+  ctx.strokeRect(cx - wHouse/2, cy - hHouse, wHouse, hHouse);
+
+  // Toit
+  ctx.fillStyle = lvl >= 5 ? '#f59e0b' : (lvl >= 3 ? '#0284c7' : '#dc2626');
+  ctx.beginPath();
+  ctx.moveTo(cx - wHouse/2 - 12, cy - hHouse);
+  ctx.lineTo(cx, cy - hHouse - 38);
+  ctx.lineTo(cx + wHouse/2 + 12, cy - hHouse);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Porte & Fenêtres
+  ctx.fillStyle = '#78350f'; ctx.fillRect(cx - 14, cy - 34, 28, 34);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(cx - wHouse/2 + 16, cy - hHouse + 18, 24, 22);
+  ctx.fillRect(cx + wHouse/2 - 40, cy - hHouse + 18, 24, 22);
+
+  // Véhicule du joueur garé devant sa maison + Avatar
+  const activeCar = S.team[S.activeSlot] || CATALOG[S.branch][0];
+  drawRearVehicle(cx - 65, cy + 75, activeCar, S.branch === 'aero', false, false, 0.85);
+  drawPlayerAvatar(cx + 25 + steer * 45, cy + 85, speed !== 0);
+}
+
+function drawNpcCharacter(x, y, s, label){
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2563eb'; ctx.fillRect(-9, -28, 18, 18); // Veste
+  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -36, 9, 0, Math.PI*2); ctx.fill(); // Tête
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(-9, -44, 18, 5); // Casquette
+  // Bulle d'exclamation jaune au-dessus de la tête
+  ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, -58, 10, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', 0, -53);
+  ctx.restore();
+}
+
+function drawPlayerAvatar(x, y, walking){
+  const bob = walking ? Math.sin(frame * 0.35) * 4 : 0;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, 6, 14, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(-7, -10, 6, 14); ctx.fillRect(1, -10, 6, 14); // Jambes
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(-10, -28, 20, 19); // Blouson pilote rouge
+  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -36, 9, 0, Math.PI*2); ctx.fill(); // Tête
+  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, -38, 9, Math.PI, 0); ctx.fill(); // Casquette
+  ctx.restore();
+}
+
+function drawTree(x, y, s){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#78350f'; ctx.fillRect(-6, -18, 12, 18);
+  ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(0, -34, 25, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(-6, -40, 17, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawHouse(x, y, s){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#fef3c7'; ctx.fillRect(-34, -36, 68, 36);
+  ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.strokeRect(-34, -36, 68, 36);
+  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(-40, -36); ctx.lineTo(0, -64); ctx.lineTo(40, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(-20, -24, 14, 14);
+  ctx.fillStyle = '#78350f'; ctx.fillRect(6, -24, 14, 24);
+  ctx.restore();
+}
+
+function drawBanner(x, y, s){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#475569'; ctx.fillRect(-2, -48, 4, 48);
+  ctx.fillStyle = '#1d4ed8'; ctx.fillRect(2, -46, 17, 24);
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(10.5, -34, 5.5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawRearVehicle(x, y, carObj, isPlane, boosting, isNight, scale=1){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.rotate(steer * 0.08);
+
+  const color = carObj.color || '#dc2626';
+  const stripe = carObj.stripe || '';
+  const neon = carObj.neon || '';
+  const spoiler = carObj.spoiler !== false;
+  const flameColor = carObj.flame || '#38bdf8';
+
+  // Néon sous châssis personnalisé
+  if(neon){
+    ctx.fillStyle = neon;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.ellipse(0, 18, 54, 14, 0, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.fillStyle = 'rgba(15,23,42,0.34)';
+  ctx.beginPath(); ctx.ellipse(0, isPlane ? 38 : 22, 48, 11, 0, 0, Math.PI*2); ctx.fill();
+
+  if(!isPlane){
+    if(isNight){
+      ctx.fillStyle = 'rgba(254,240,138,0.22)';
+      ctx.beginPath(); ctx.moveTo(-30,-10); ctx.lineTo(-75,-90); ctx.lineTo(75,-90); ctx.lineTo(30,-10); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-45, 4, 17, 22);
+    ctx.fillRect(28, 4, 17, 22);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-43, 16); ctx.lineTo(-37, -12); ctx.lineTo(-22, -27);
+    ctx.lineTo(22, -27); ctx.lineTo(37, -12); ctx.lineTo(43, 16);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    // Bandes racing personnalisées
+    if(stripe){
+      ctx.fillStyle = stripe;
+      ctx.fillRect(-8, -26, 6, 41);
+      ctx.fillRect(2, -26, 6, 41);
+    }
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.moveTo(-20, -23); ctx.lineTo(20, -23); ctx.lineTo(26, -10); ctx.lineTo(-26, -10); ctx.closePath(); ctx.fill();
+
+    if(spoiler){
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-39, -15, 78, 5);
+    }
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-35, -2, 18, 6);
+    ctx.fillRect(17, -2, 18, 6);
+
+    if(boosting){
+      ctx.fillStyle = flameColor;
+      ctx.beginPath(); ctx.arc(-18, 17, 6 + Math.random()*4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18, 17, 6 + Math.random()*4, 0, Math.PI*2); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -10); ctx.lineTo(-78, 12); ctx.lineTo(-72, 18);
+    ctx.lineTo(72, 18); ctx.lineTo(78, 12);
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.2; ctx.stroke();
+    if(stripe){
+      ctx.fillStyle = stripe;
+      ctx.fillRect(-48, 8, 96, 4);
+    }
+    ctx.beginPath(); ctx.moveTo(0, -35); ctx.lineTo(-6, 12); ctx.lineTo(6, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(-12, 14, 9, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(12, 14, 9, 0, Math.PI*2); ctx.fill();
+    if(boosting){
+      ctx.fillStyle = flameColor;
+      ctx.beginPath(); ctx.arc(-12, 16, 8 + Math.random()*5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12, 16, 8 + Math.random()*5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawMinimap(zone, maxDist){
+  mCtx.fillStyle = '#0ea5e9'; mCtx.fillRect(0, 0, 86, 86);
+  mCtx.fillStyle = '#22c55e';
+  mCtx.beginPath(); mCtx.moveTo(0, 0); mCtx.lineTo(56, 0); mCtx.quadraticCurveTo(68, 43, 50, 86); mCtx.lineTo(0, 86); mCtx.closePath(); mCtx.fill();
+  mCtx.strokeStyle = '#fde047'; mCtx.lineWidth = 3;
+  mCtx.beginPath(); mCtx.moveTo(36, 72); mCtx.quadraticCurveTo(46, 43, 38, 14); mCtx.stroke();
+  const prog = Math.min(1, S.pos / maxDist);
+  const py = 72 - prog * 58, px = 38 + Math.sin(prog * Math.PI) * 6;
+  mCtx.fillStyle = '#ef4444';
+  mCtx.beginPath(); mCtx.moveTo(px, py-6); mCtx.lineTo(px-5, py+5); mCtx.lineTo(px+5, py+5); mCtx.closePath(); mCtx.fill();
+  mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 1.5; mCtx.stroke();
+}
+
+/* ============================================================================
+   6. HUD, QUÊTES ANNEXES & COMBATS POKÉMON
+   ============================================================================ */
+function setDialog(speaker, txt){
+  $('dialogSpeaker').textContent = speaker;
+  $('dialogText').textContent = txt;
+}
+
+function updateClockHUD(){
+  const h = Math.floor(S.timeMin / 60), m = String(S.timeMin % 60).padStart(2,'0');
+  $('hudClock').textContent = `${String(h).padStart(2,'0')}:${m}`;
+  $('hudDay').textContent = S.day;
+  $('hudWeather').textContent = (h >= 20 || h < 6) ? '🌙' : (h >= 18 ? '🌅' : '☀️');
+}
+
+function updateHUD(){
+  const zone = WORLD_ZONES[S.branch][S.zoneIdx] || WORLD_ZONES[S.branch][0];
+  $('zoneTitle').textContent = S.atHome ? HOUSE_LEVELS[S.houseLvl-1].name : zone.name;
+  $('zoneSub').textContent = S.atHome ? 'Propriété Personnelle' : `Vers ${zone.city}`;
+  $('resMoney').textContent = S.money;
+  $('resGems').textContent = S.gems;
+  $('resBalls').textContent = S.balls;
+  $('resBadges').textContent = S.badges;
+  $('btnSound').textContent = S.sound ? '🔊' : '🔇';
+  $('btnToggleWalk').textContent = S.atHome ? '🚗 Sortir' : (S.onFoot ? '🚗 Monter' : '🚶 Sortir');
+  $('btnGoHome').textContent = S.atHome ? '🛣️ Route' : '🏠 Villa';
+  updateClockHUD();
+
+  const col = $('partyCol');
+  col.innerHTML = S.team.map((v, idx)=>{
+    const pct = Math.max(0, (v.hp / v.maxHp) * 100);
+    const xpPct = Math.min(100, ((v.xp || 0) / (v.lvl * 25)) * 100);
+    return `<div class="party-slot ${idx===S.activeSlot?'active':''} ${v.hp<=0?'ko':''}" data-slot="${idx}">
+      <div class="slot-icon" style="background:${v.color}">${S.branch==='auto'?'🏎️':'✈️'}</div>
+      <div>
+        <div class="slot-lvl"><span>N.${v.lvl}</span><span style="font-size:.6rem;color:#93c5fd">${v.type}</span></div>
+        <div class="slot-hp"><i style="width:${pct}%;background:${pct<30?'#ef4444':'#22c55e'}"></i></div>
+        <div class="slot-xp"><i style="width:${xpPct}%"></i></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  col.querySelectorAll('[data-slot]').forEach(el=>{
+    el.onclick = ()=>{
+      const idx = +el.dataset.slot;
+      if(S.team[idx].hp <= 0){ setDialog('Système', 'Ce véhicule est HS ! Répare-le au Centre Méca.'); return; }
+      S.activeSlot = idx;
+      beep(480,'sine',0.08);
+      updateHUD();
+      setDialog('Équipe', `${S.team[idx].name} (N.${S.team[idx].lvl}) passe en tête !`);
+    };
+  });
+}
+
+function checkSideQuests(){
+  if(!S.activeQuestId) return;
+  const q = SIDE_QUESTS.find(x=>x.id===S.activeQuestId);
+  if(!q || S.completedQuests.includes(q.id)) return;
+  let done = false;
+  if(q.targetZone !== undefined && S.zoneIdx >= q.targetZone) done = true;
+  if(q.needWins !== undefined && S.wins >= q.needWins) done = true;
+  if(done){
+    S.completedQuests.push(q.id);
+    S.money += q.rewardMoney;
+    const p = S.team[S.activeSlot];
+    if(p) p.xp = (p.xp || 0) + q.rewardXp;
+    beep(740,'sine',0.25);
+    setDialog('Mission Accomplie !', `${q.title} terminée ! Récompense : +${q.rewardMoney} 💰 et +${q.rewardXp} XP !`);
+    save(); updateHUD();
+  }
+}
+
+function startBattle(enemy){
+  inBattle = true;
+  setMusic('battle');
+  let pVeh = S.team[S.activeSlot];
+  if(!pVeh || pVeh.hp <= 0){
+    const validIdx = S.team.findIndex(v => v.hp > 0);
+    if(validIdx >= 0){ S.activeSlot = validIdx; pVeh = S.team[validIdx]; }
+    else { S.team.forEach(v => v.hp = v.maxHp); pVeh = S.team[0]; }
+  }
+
+  battleData = { enemy, enemyHp: enemy.hp, enemyMaxHp: enemy.hp, player: pVeh, locked: false };
+  $('bEnemyName').textContent = enemy.name;
+  $('bEnemyLvl').textContent = `N.${enemy.lvl}`;
+  $('bEnemySpec').textContent = enemy.spec || `Type ${TYPE_NAME[enemy.type || 'P']}`;
+  $('bPlayerName').textContent = pVeh.name;
+  $('bPlayerLvl').textContent = `N.${pVeh.lvl}`;
+  $('bBallCount').textContent = S.balls;
+  $('btnThrowBall').disabled = !enemy.catchTemplate || S.balls <= 0 || S.team.length >= 3;
+
+  $('bPlayerSprite').innerHTML = `<div style="font-size:3.5rem">${S.branch==='auto'?'🏎️':'✈️'}</div>`;
+  $('bEnemySprite').innerHTML = `<div style="font-size:3.5rem;transform:scaleX(-1)">${S.branch==='auto'?'🚘':'🛩️'}</div>`;
+  $('bLog').textContent = `${enemy.name} engage le duel !`;
+
+  updateBattleBars();
+  renderBattleMoves();
+  $('battleOverlay').classList.add('on');
+  beep(330,'sawtooth',0.18);
+}
+
+function updateBattleBars(){
+  $('bEnemyHpBar').style.width = `${Math.max(0, (battleData.enemyHp / battleData.enemyMaxHp) * 100)}%`;
+  $('bPlayerHpBar').style.width = `${Math.max(0, (battleData.player.hp / battleData.player.maxHp) * 100)}%`;
+  $('bPlayerHpTxt').textContent = `${Math.ceil(battleData.player.hp)} / ${battleData.player.maxHp} PV`;
+}
+
+function renderBattleMoves(){
+  const p = battleData.player, eType = battleData.enemy.type || 'P';
+  $('bMoves').innerHTML = p.moves.map((m, i)=>{
+    const mult = getTypeMult(m[1], eType);
+    return `<button class="b-move" data-mv="${i}" ${battleData.locked?'disabled':''}>
+      ${m[0]}<span>${TYPE_NAME[m[1]]} • ${m[2]} ${mult>1?'▲':mult<1?'▼':''}</span>
+    </button>`;
+  }).join('');
+  $('bMoves').querySelectorAll('button').forEach(btn=> btn.onclick = ()=> playBattleTurn(p.moves[+btn.dataset.mv]));
+}
+
+function shakeEl(id){ const el=$(id); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+function playBattleTurn(move){
+  if(!battleData || battleData.locked) return;
+  battleData.locked = true;
+  renderBattleMoves();
+
+  const p = battleData.player, e = battleData.enemy;
+  const mult = getTypeMult(move[1], e.type || 'P');
+  const dmg = Math.max(6, Math.round((+move[2] * 0.5 + p.atk * 0.65) * mult));
+
+  battleData.enemyHp = Math.max(0, battleData.enemyHp - dmg);
+  updateBattleBars(); shakeEl('bEnemyWrap'); beep(540,'square',0.12);
+  $('bLog').textContent = `${p.name} utilise ${move[0]} (-${dmg} PV)${mult>1?' • Super efficace !':''}`;
+
+  if(battleData.enemyHp <= 0){ setTimeout(()=> finishBattle(true, false), 900); return; }
+
+  setTimeout(()=>{
+    const eDmg = Math.max(6, Math.round(e.atk * (0.75 + Math.random()*0.35)));
+    p.hp = Math.max(0, p.hp - eDmg);
+    updateBattleBars(); shakeEl('bPlayerWrap'); beep(180,'sawtooth',0.14);
+    $('bLog').textContent += ` | ${e.name} riposte (-${eDmg} PV) !`;
+    if(p.hp <= 0) setTimeout(()=> finishBattle(false, false), 900);
+    else { battleData.locked = false; renderBattleMoves(); }
+  }, 850);
+}
+
+$('btnThrowBall').onclick = ()=>{
+  if(!battleData || battleData.locked || !battleData.enemy.catchTemplate || S.balls <= 0) return;
+  battleData.locked = true; S.balls--; $('bBallCount').textContent = S.balls;
+  beep(680,'sine',0.2);
+  const catchChance = Math.min(0.92, 0.35 + (1 - battleData.enemyHp / battleData.enemyMaxHp) * 0.6);
+  $('bLog').textContent = `Lancer d'une Méca-Sphère sur ${battleData.enemy.name}...`;
+  setTimeout(()=>{
+    if(Math.random() < catchChance){
+      S.team.push({...battleData.enemy.catchTemplate, hp: battleData.enemy.catchTemplate.maxHp});
+      finishBattle(true, true);
+    } else {
+      $('bLog').textContent = `${battleData.enemy.name} s'est échappé !`;
+      battleData.locked = false; renderBattleMoves();
+    }
+  }, 900);
+};
+
+$('btnFlee').onclick = ()=>{
+  inBattle = false; battleData = null; setMusic('route');
+  $('battleOverlay').classList.remove('on');
+  setDialog('Fuite', 'Vous avez pris la fuite.');
+};
+
+function finishBattle(won, captured){
+  const e = battleData.enemy;
+  $('battleOverlay').classList.remove('on');
+  inBattle = false; setMusic('route');
+
+  if(won){
+    beep(760,'sine',0.25);
+    S.wins++;
+    const p = battleData.player;
+    const xpGain = 15 + e.lvl * 4;
+    p.xp = (p.xp || 0) + xpGain;
+    let lvlTxt = '';
+    while(p.xp >= p.lvl * 25){
+      p.xp -= p.lvl * 25; p.lvl++; p.maxHp += 12; p.hp = p.maxHp; p.atk += 4;
+      lvlTxt = ` ${p.name} passe au niveau N.${p.lvl} !`;
+    }
+    if(captured){
+      setDialog('Capture !', `${e.catchTemplate.name} (N.${e.lvl}) rejoint votre équipe !`);
+    } else if(e.isGym){
+      S.money += e.rewardMoney || 300;
+      S.badges = Math.max(S.badges, S.zoneIdx + 1);
+      if(S.zoneIdx < WORLD_ZONES[S.branch].length - 1){
+        S.zoneIdx++; S.pos = 0;
+        setDialog('Badge Remporté !', `Victoire contre ${e.name} ! Direction ${WORLD_ZONES[S.branch][S.zoneIdx].city} !${lvlTxt}`);
+      } else {
+        setDialog('Légende Mondiale !', `Vous avez conquis les 12 régions et vaincu le Professeur Kármán !${lvlTxt}`);
+      }
+    } else {
+      S.money += e.rewardMoney || 120;
+      setDialog('Victoire !', `+${e.rewardMoney || 120} 💰 et +${xpGain} XP !${lvlTxt}`);
+    }
+    checkSideQuests();
+  } else {
+    S.team.forEach(v=> v.hp = v.maxHp); S.pos = 0;
+    setDialog('Centre Méca', 'Équipe réparée gratuitement au Centre Méca de la ville !');
+  }
+  battleData = null; save(); updateHUD();
+}
+
+/* ============================================================================
+   7. POKÉNAV : 12 VILLES, CUSTOM ILLIMITÉ, VILLA, QUÊTES, GARAGE, DON & PARRAIN
+   ============================================================================ */
+let curMenuTab = 'map';
+function openMenu(tabName = 'map'){
+  curMenuTab = tabName;
+  document.querySelectorAll('.m-tab').forEach(b=> b.classList.toggle('on', b.dataset.mtab === tabName));
+  renderMenuContent();
+  $('menuModal').classList.add('on');
+}
+
+function renderMenuContent(){
+  const box = $('menuContent');
+  const zone = WORLD_ZONES[S.branch][S.zoneIdx] || WORLD_ZONES[S.branch][0];
+  const activeCar = S.team[S.activeSlot] || S.team[0];
+
+  if(curMenuTab === 'map'){
+    box.innerHTML = `
+      <div class="item-card" style="background:#f0fdf4;border-color:#22c55e">
+        <div><strong>🏥 Centre Méca — ${zone.city}</strong><div style="font-size:.73rem;color:#475569">Répare tous les PV gratuitement</div></div>
+        <button class="btn-act ok" id="btnHealAll">Soigner</button>
+      </div>
+      <div class="item-card" style="background:#fef3c7;border-color:#f59e0b">
+        <div><strong>🏆 Arène : ${zone.gym}</strong><div style="font-size:.73rem;color:#475569">Niveau recommandé : N.${zone.gymLvl}</div></div>
+        <button class="btn-act gold" id="btnGymChallenge">Défier</button>
+      </div>
+      <h4 style="margin:8px 0 5px;font-size:.82rem">Les 12 Régions &amp; Villes :</h4>
+      ${WORLD_ZONES[S.branch].map((z, i)=>`
+        <div class="item-card" style="opacity:${i<=S.badges?1:0.55}">
+          <div><strong>${i+1}. ${z.name} → ${z.city}</strong><div style="font-size:.71rem;color:#475569">${z.gym}</div></div>
+          <button class="btn-act" data-travel="${i}" ${i>S.badges?'disabled':''}>Aller</button>
+        </div>`).join('')}
+    `;
+    $('btnHealAll').onclick = ()=>{ S.team.forEach(v=>v.hp=v.maxHp); save(); updateHUD(); $('menuModal').classList.remove('on'); setDialog('Centre Méca', 'Équipe remise à neuf !'); };
+    $('btnGymChallenge').onclick = ()=>{
+      $('menuModal').classList.remove('on');
+      startBattle({ name:zone.gym, lvl:zone.gymLvl, spec:'Champion d’Arène', type:['A','P','T'][zone.id%3], hp:85+zone.gymLvl*10, atk:14+zone.gymLvl*2, color:'#dc2626', isGym:true, rewardMoney:300+zone.id*120 });
+    };
+    box.querySelectorAll('[data-travel]').forEach(b=> b.onclick = ()=>{ S.zoneIdx=+b.dataset.travel; S.pos=0; S.atHome=false; save(); updateHUD(); $('menuModal').classList.remove('on'); checkSideQuests(); });
+  }
+
+  if(curMenuTab === 'custom'){
+    const hasNeonPack = S.unlockedCosmetics.includes('cos_neon');
+    box.innerHTML = `
+      <h4 style="font-size:.88rem;margin-bottom:6px">🎨 Personnalisation de ${activeCar.name}</h4>
+      <div class="item-card">
+        <div><strong>Couleur Carrosserie / Fuselage</strong><div style="font-size:.72rem;color:#475569">Choisis n'importe quelle teinte</div></div>
+        <input type="color" id="custColor" value="${activeCar.color}" style="width:54px;height:36px;padding:2px">
+      </div>
+      <div class="item-card">
+        <div><strong>Bandes Racing Centrales</strong><div style="font-size:.72rem;color:#475569">Style compétition</div></div>
+        <select id="custStripe" style="width:130px">
+          <option value="" ${!activeCar.stripe?'selected':''}>Aucune</option>
+          <option value="#ffffff" ${activeCar.stripe==='#ffffff'?'selected':''}>Blanches</option>
+          <option value="#0f172a" ${activeCar.stripe==='#0f172a'?'selected':''}>Noires</option>
+          <option value="#facc15" ${activeCar.stripe==='#facc15'?'selected':''}>Or Racing</option>
+          <option value="#38bdf8" ${activeCar.stripe==='#38bdf8'?'selected':''}>Bleu Cyan</option>
+        </select>
+      </div>
+      <div class="item-card">
+        <div><strong>Aileron / Dérive Aérodynamique</strong></div>
+        <button class="btn-act" id="custSpoiler">${activeCar.spoiler!==false?'Installé ✓':'Retiré'}</button>
+      </div>
+      <div class="item-card">
+        <div><strong>Néons Sous Châssis</strong><div style="font-size:.72rem;color:#475569">${hasNeonPack?'Pack Néons débloqué !':'Cyan & Rouge inclus'}</div></div>
+        <select id="custNeon" style="width:130px">
+          <option value="" ${!activeCar.neon?'selected':''}>Éteints</option>
+          <option value="#38bdf8" ${activeCar.neon==='#38bdf8'?'selected':''}>Bleu Électrique</option>
+          <option value="#ef4444" ${activeCar.neon==='#ef4444'?'selected':''}>Rouge Vif</option>
+          ${hasNeonPack?'<option value="#a855f7">Violet Plasma (Soutien)</option><option value="#facc15">Or Solaire (Soutien)</option>':''}
+        </select>
+      </div>
+      <button class="btn-act ok" style="width:100%;margin-top:6px" id="btnSaveCustom">Appliquer le style (Gratuit)</button>
+    `;
+    $('custSpoiler').onclick = ()=>{ activeCar.spoiler = activeCar.spoiler === false ? true : false; renderMenuContent(); };
+    $('btnSaveCustom').onclick = ()=>{
+      activeCar.color = $('custColor').value;
+      activeCar.stripe = $('custStripe').value;
+      activeCar.neon = $('custNeon').value;
+      save(); updateHUD(); beep(620,'sine',0.15);
+      $('menuModal').classList.remove('on');
+      setDialog('Atelier Custom', `Le nouveau style de ${activeCar.name} est magnifique !`);
+    };
+  }
+
+  if(curMenuTab === 'home'){
+    const curH = HOUSE_LEVELS[S.houseLvl - 1];
+    const nextH = HOUSE_LEVELS[S.houseLvl];
+    box.innerHTML = `
+      <div class="item-card" style="background:#eff6ff;border-color:#38bdf8">
+        <div>
+          <strong>🏠 ${curH.name} (Niveau ${S.houseLvl}/6)</strong>
+          <div style="font-size:.74rem;color:#475569">${curH.desc}</div>
+        </div>
+        <button class="btn-act" id="btnVisitHome">${S.atHome?'Déjà sur place':'Visiter'}</button>
+      </div>
+      ${nextH ? `
+      <div class="item-card" style="background:#fef3c7;border-color:#f59e0b">
+        <div>
+          <strong>🔨 Agrandir : ${nextH.name}</strong>
+          <div style="font-size:.73rem;color:#475569">${nextH.desc}</div>
+        </div>
+        <button class="btn-act gold" id="btnUpgradeHouse" ${S.money<nextH.cost?'disabled':''}>${nextH.cost} 💰</button>
+      </div>` : '<p style="color:#16a34a;font-weight:800">✨ Ta propriété a atteint son niveau maximal !</p>'}
+    `;
+    $('btnVisitHome').onclick = ()=>{ S.atHome = true; S.onFoot = true; save(); updateHUD(); $('menuModal').classList.remove('on'); };
+    if(nextH){
+      $('btnUpgradeHouse').onclick = ()=>{
+        if(S.money < nextH.cost) return;
+        S.money -= nextH.cost;
+        S.houseLvl++;
+        S.atHome = true; S.onFoot = true;
+        save(); updateHUD(); beep(720,'sine',0.22);
+        renderMenuContent();
+        setDialog('Travaux Terminés !', `Félicitations ! Ta propriété est maintenant : ${nextH.name} !`);
+      };
+    }
+  }
+
+  if(curMenuTab === 'quests'){
+    box.innerHTML = `
+      <p style="font-size:.78rem;color:#475569;margin-bottom:8px">Accomplis des livraisons de colis de ville en ville et des défis pour financer ta Villa !</p>
+      ${SIDE_QUESTS.map(q=>{
+        const isDone = S.completedQuests.includes(q.id);
+        const isActive = S.activeQuestId === q.id;
+        return `<div class="item-card" style="border-color:${isDone?'#22c55e':isActive?'#0284c7':'#e2e8f0'}">
+          <div>
+            <strong>${isDone?'✅ ':''}${q.title}</strong>
+            <div style="font-size:.72rem;color:#475569">${q.desc}</div>
+            <div style="font-size:.72rem;color:#d97706;font-weight:800">Prime : +${q.rewardMoney} 💰 • +${q.rewardXp} XP</div>
+          </div>
+          ${isDone ? '<span style="color:#16a34a;font-weight:800;font-size:.75rem">Terminée</span>'
+            : `<button class="btn-act ${isActive?'ok':''}" data-qsel="${q.id}">${isActive?'Active':'Accepter'}</button>`}
+        </div>`;
+      }).join('')}
+    `;
+    box.querySelectorAll('[data-qsel]').forEach(b=> b.onclick = ()=>{
+      S.activeQuestId = b.dataset.qsel;
+      save(); renderMenuContent();
+      setDialog('Journal de Quêtes', 'Nouvelle mission activée !');
+    });
+  }
+
+  if(curMenuTab === 'shop'){
+    box.innerHTML = `
+      <div class="item-card">
+        <div><strong>🔧 Améliorer ${activeCar.name} (+1 Niveau)</strong><div style="font-size:.72rem;color:#475569">+12 PV max, +4 Attaque</div></div>
+        <button class="btn-act" id="btnTuneCar" ${S.money<110?'disabled':''}>110 💰</button>
+      </div>
+      <div class="item-card">
+        <div><strong>🔴 Pack de 3 Méca-Sphères</strong><div style="font-size:.72rem;color:#475569">Capture de bolides/avions sauvages</div></div>
+        <button class="btn-act gold" id="btnBuyBalls" ${S.money<90?'disabled':''}>90 💰</button>
+      </div>
+      <h4 style="margin:8px 0 5px;font-size:.82rem">Concession Officielle :</h4>
+      ${CATALOG[S.branch].map((item, idx)=>`
+        <div class="item-card">
+          <div><strong>${item.name} (N.${item.lvl})</strong><div style="font-size:.72rem;color:#475569">${item.hp} PV • Attaque ${item.atk}</div></div>
+          <button class="btn-act gold" data-buycar="${idx}" ${S.money<item.price || S.team.length>=3?'disabled':''}>
+            ${S.team.length>=3 ? 'Équipe pleine' : (item.price===0?'Gratuit':item.price+' 💰')}
+          </button>
+        </div>`).join('')}
+    `;
+    $('btnTuneCar').onclick = ()=>{ if(S.money<110)return; S.money-=110; activeCar.lvl++; activeCar.maxHp+=12; activeCar.hp=activeCar.maxHp; activeCar.atk+=4; save(); updateHUD(); renderMenuContent(); };
+    $('btnBuyBalls').onclick = ()=>{ if(S.money<90)return; S.money-=90; S.balls+=3; save(); updateHUD(); renderMenuContent(); };
+    box.querySelectorAll('[data-buycar]').forEach(b=> b.onclick = ()=>{
+      const item = CATALOG[S.branch][+b.dataset.buycar];
+      if(S.money < item.price || S.team.length >= 3) return;
+      S.money -= item.price; S.team.push({...item, hp:item.maxHp}); save(); updateHUD(); renderMenuContent();
+    });
+  }
+
+  if(curMenuTab === 'gems'){
+    box.innerHTML = `
+      <div class="item-card" style="background:#f5f3ff;border-color:#8b5cf6">
+        <div>
+          <strong style="color:#6d28d9">💜 Soutenir le Créateur (100 % Facultatif)</strong>
+          <div style="font-size:.73rem;color:#475569">
+            Le jeu est 100 % finissable gratuitement ! Les dons en <b>Cristaux Apex 💎</b> débloquent uniquement des cosmétiques visuels (aucun avantage en combat).
+          </div>
+        </div>
+      </div>
+      <div class="item-card">
+        <div><strong>💎 30 Cristaux Apex (Don 1,99 €)</strong><div style="font-size:.71rem;color:#475569">Soutien Café</div></div>
+        <button class="apple-pay-btn" data-don="30"> Pay / Carte</button>
+      </div>
+      <div class="item-card">
+        <div><strong>💎 80 Cristaux Apex (Don 4,99 €)</strong><div style="font-size:.71rem;color:#475569">Soutien Passionné</div></div>
+        <button class="apple-pay-btn" data-don="80"> Pay / Carte</button>
+      </div>
+      <h4 style="margin:10px 0 5px;font-size:.82rem">Boutique Cosmétique (Cristaux 💎) :</h4>
+      ${COSMETIC_SHOP.map(c=>{
+        const owned = S.unlockedCosmetics.includes(c.id);
+        return `<div class="item-card">
+          <div><strong>${c.name}</strong><div style="font-size:.71rem;color:#475569">${c.desc}</div></div>
+          ${owned ? '<span style="color:#16a34a;font-weight:800;font-size:.74rem">Débloqué ✓</span>'
+            : `<button class="btn-act gem" data-buycos="${c.id}" ${S.gems<c.gems?'disabled':''}>${c.gems} 💎</button>`}
+        </div>`;
+      }).join('')}
+    `;
+    box.querySelectorAll('[data-don]').forEach(b=> b.onclick = ()=>{
+      const amt = +b.dataset.don;
+      S.gems += amt;
+      save(); updateHUD(); renderMenuContent(); beep(760,'sine',0.22);
+      setDialog('Merci infiniment !', `Votre soutien (+${amt} 💎) a été crédité ! Merci d'encourager le développement du jeu.`);
+    });
+    box.querySelectorAll('[data-buycos]').forEach(b=> b.onclick = ()=>{
+      const c = COSMETIC_SHOP.find(x=>x.id===b.dataset.buycos);
+      if(!c || S.gems < c.gems) return;
+      S.gems -= c.gems;
+      S.unlockedCosmetics.push(c.id);
+      if(c.type === 'vehicle'){
+        activeCar.color = c.color; activeCar.stripe = c.stripe; activeCar.flame = c.flame;
+      }
+      save(); updateHUD(); renderMenuContent(); beep(700,'sine',0.2);
+      setDialog('Cosmétique Débloqué', `${c.name} est maintenant équipé !`);
+    });
+  }
+
+  if(curMenuTab === 'refer'){
+    box.innerHTML = `
+      <div class="item-card" style="background:#fef3c7;border-color:#f59e0b">
+        <div>
+          <strong>🎁 Parraine tes Amis !</strong>
+          <div style="font-size:.73rem;color:#475569">Partage ton code unique : chaque ami qui l'entre gagne <b>300 💰 + 15 💎</b> et te rapporte aussi un bonus !</div>
+        </div>
+      </div>
+      <label style="font-size:.74rem;font-weight:800">Ton code de parrainage personnel :</label>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <input id="myRefOut" readonly value="${S.myRefCode}" style="margin:0">
+        <button class="btn-act" id="btnCopyRef">Copier</button>
+      </div>
+      <label style="font-size:.74rem;font-weight:800">Tu as été invité par un ami ? Entre son code :</label>
+      <div style="display:flex;gap:6px">
+        <input id="inRefCode" placeholder="PARRAIN-XXXXX" style="margin:0" ${S.usedRefCode?'disabled':''} value="${S.usedRefCode}">
+        <button class="btn-act ok" id="btnClaimRef" ${S.usedRefCode?'disabled':''}>${S.usedRefCode?'Validé ✓':'Valider'}</button>
+      </div>
+    `;
+    $('btnCopyRef').onclick = ()=>{ $('myRefOut').select(); navigator.clipboard?.writeText(S.myRefCode); setDialog('Parrainage', 'Code de parrainage copié !'); };
+    $('btnClaimRef').onclick = ()=>{
+      const code = $('inRefCode').value.trim().toUpperCase();
+      if(!code.startsWith('PARRAIN-') || code === S.myRefCode || S.usedRefCode) return;
+      S.usedRefCode = code;
+      S.money += 300;
+      S.gems += 15;
+      save(); updateHUD(); renderMenuContent(); beep(740,'sine',0.22);
+      setDialog('Parrainage Validé !', 'Bonus reçu : +300 💰 et +15 💎 offerts !');
+    };
+  }
+
+  if(curMenuTab === 'social'){
+    const saveCode = 'PKS-' + btoa(encodeURIComponent(JSON.stringify(S)));
+    box.innerHTML = `
+      <h4 style="font-size:.84rem">💾 Sauvegarde &amp; Transfert de Compte</h4>
+      <p style="font-size:.74rem;color:#475569">Copie ce code pour sauvegarder ou transférer ta progression sur un autre appareil :</p>
+      <input id="mySCode" readonly value="${saveCode}">
+      <button class="btn-act" style="width:100%;margin-bottom:10px" id="btnCopyS">Copier la sauvegarde</button>
+      <div style="display:flex;gap:6px">
+        <input id="inSCode" placeholder="Colle un code PKS-..." style="margin:0">
+        <button class="btn-act ok" id="btnRestoreS">Charger</button>
+      </div>
+    `;
+    $('btnCopyS').onclick = ()=>{ $('mySCode').select(); navigator.clipboard?.writeText(saveCode); };
+    $('btnRestoreS').onclick = ()=>{
+      const raw = $('inSCode').value.trim();
+      if(!raw.startsWith('PKS-')) return;
+      try{ S = {...DEFAULT_STATE, ...JSON.parse(decodeURIComponent(atob(raw.slice(4))))}; save(); updateHUD(); $('menuModal').classList.remove('on'); }catch(e){}
+    };
+  }
+}
+
+document.querySelectorAll('.m-tab').forEach(btn=>{
+  btn.onclick = ()=>{ curMenuTab = btn.dataset.mtab; renderMenuContent(); document.querySelectorAll('.m-tab').forEach(b=>b.classList.toggle('on', b===btn)); };
+});
+$('btnMenu').onclick = ()=> openMenu('map');
+$('btnMinimap').onclick = ()=> openMenu('map');
+$('btnQuickCustom').onclick = ()=> openMenu('custom');
+$('btnQuickQuests').onclick = ()=> openMenu('quests');
+$('btnOpenGemShop').onclick = ()=> openMenu('gems');
+$('btnCloseMenu').onclick = ()=> $('menuModal').classList.remove('on');
+$('dialogPanel').onclick = interactWithNearby;
+$('btnSound').onclick = ()=>{ S.sound = !S.sound; save(); updateHUD(); setMusic(S.sound ? (inBattle ? 'battle' : 'route') : 'none'); };
+$('btnFullscreen').onclick = ()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); };
+
+/* ============================================================================
+   8. DÉMARRAGE DE L'AVENTURE
+   ============================================================================ */
+function startNewGame(branch){
+  const name = $('pilotInput').value.trim() || 'Sacha';
+  const starter = {...CATALOG[branch][0]};
+  S = {
+    ...DEFAULT_STATE,
+    started: true, name, branch,
+    team: [starter]
+  };
+  $('starterModal').classList.remove('on');
+  save(); updateHUD(); setMusic('route');
+  setDialog('Prof. Kármán', `Bienvenue ${name} ! Maintiens X (Avancer) pour rouler, approche-toi des habitants et appuie sur A (Parler) !`);
+  beep(540,'sine',0.2);
+}
+
+$('pickCar').onclick = ()=> startNewGame('auto');
+$('pickPlane').onclick = ()=> startNewGame('aero');
+
+if(S.started){
+  $('starterModal').classList.remove('on');
+  updateHUD();
+}
+drawWorld();
 </script>
-</body></html>
+</body>
+</html>
